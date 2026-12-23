@@ -7,7 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from prepare_clean_dataset import ROOT, FEATURES, build, window_features
+from prepare_clean_dataset import (ROOT, COMPACT_SIGNALS, FEATURES, MIN_SPINDLE_VELOCITY,
+                                   build, window_features)
 
 
 def load(path):
@@ -18,7 +19,12 @@ def load(path):
 class DatasetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.output = ROOT / "Dataset" / "cleaned"
+        # Build into a temporary folder, so the tests never depend on old generated files.
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.output = Path(temporary.name)
+        cls.manifest = build(ROOT / "Dataset", cls.output)
+        cls.size = cls.manifest["window_samples"]
         cls.windows = load(cls.output / "window_features.csv")
         cls.clean = load(cls.output / "cleaned_readings.csv")
 
@@ -40,7 +46,7 @@ class DatasetTests(unittest.TestCase):
         for window in self.windows:
             experiment = int(window["experiment_id"])
             start, end = int(window["start_sample"]), int(window["end_sample"])
-            self.assertEqual(end - start + 1, 20)
+            self.assertEqual(end - start + 1, self.size)
             self.assertEqual(window["tool_condition"], labels[experiment]["tool_condition"])
             self.assertEqual(int(window["tool_worn"]), int(labels[experiment]["tool_condition"] == "worn"))
             for index in range(start, end + 1):
@@ -51,11 +57,12 @@ class DatasetTests(unittest.TestCase):
                 raw = sources[experiment][index]
                 self.assertNotEqual(float(raw["M1_CURRENT_FEEDRATE"]), 50)
                 self.assertNotEqual(float(raw["X1_ActualPosition"]), 198)
+                self.assertGreaterEqual(float(raw["S1_ActualVelocity"]), MIN_SPINDLE_VELOCITY)
             # Recalculate one measured and one derived mean from original data.
             raw_window = sources[experiment][start:end + 1]
-            measured = sum(float(r["S1_CurrentFeedback"]) for r in raw_window) / 20
+            measured = sum(float(r["S1_CurrentFeedback"]) for r in raw_window) / self.size
             derived = sum(float(r["X1_CommandPosition"]) - float(r["X1_ActualPosition"])
-                          for r in raw_window) / 20
+                          for r in raw_window) / self.size
             self.assertAlmostEqual(float(window["S1_CurrentFeedback__mean"]), measured)
             self.assertAlmostEqual(float(window["X1_PositionError__mean"]), derived)
             self.assertTrue(all(math.isfinite(float(window[name])) for name in FEATURES))
@@ -78,6 +85,9 @@ class DatasetTests(unittest.TestCase):
         training = [r for r in self.windows if r["split"] == "train"]
         constants = [name for name in FEATURES if len({r[name] for r in training}) == 1]
         self.assertEqual(constants, manifest["constant_features_in_training_only"])
+        compact = manifest["compact_sensor_features"]
+        self.assertTrue(set(compact) <= set(manifest["recommended_sensor_features"]))
+        self.assertEqual({name.split("__")[0] for name in compact}, set(COMPACT_SIGNALS))
 
     def test_reproducibility_and_incomplete_option(self):
         with tempfile.TemporaryDirectory() as temporary:
