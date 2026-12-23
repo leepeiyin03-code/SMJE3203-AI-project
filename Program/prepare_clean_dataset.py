@@ -24,7 +24,12 @@ SIGNALS += [f"{axis}_OutputPower" for axis in ("X1", "Y1", "S1")]
 ERRORS = [f"{axis}_{name}Error" for axis in AXES
           for name in ("Position", "Velocity", "Acceleration")]
 STATS = ("mean", "std", "rms", "ptp")
+# The spindle cuts at about 53. Below this it is stopped or still speeding up.
+MIN_SPINDLE_VELOCITY = 40
 FEATURES = [f"{signal}__{stat}" for signal in SIGNALS + ERRORS for stat in STATS]
+# Cutting-load signals only: a smaller candidate set for a dataset with 14 runs.
+COMPACT_SIGNALS = [f"{axis}_{name}" for axis in ("X1", "Y1", "S1")
+                   for name in ("CurrentFeedback", "OutputCurrent", "OutputPower")]
 CONTEXT = ["feedrate", "clamp_pressure", "machining_process"]
 META = ["experiment_id", "split", "tool_condition", "tool_worn", "feedrate",
         "clamp_pressure", "machining_process"]
@@ -147,12 +152,14 @@ def build(dataset, output, window_samples=20, include_incomplete=False):
                 counts["invalid_numeric_rows"] += 1
                 flush()
                 continue
-            # Heuristics explicitly described in the source README.txt.
+            # The first two rules come from the source README.txt; the spindle rule is ours.
             flags = []
             if values["M1_CURRENT_FEEDRATE"] == 50:
                 flags.append("flag_feedrate_50")
             if values["X1_ActualPosition"] == 198:
                 flags.append("flag_x_position_198")
+            if values["S1_ActualVelocity"] < MIN_SPINDLE_VELOCITY:
+                flags.append("flag_spindle_below_speed")
             if values["M1_CURRENT_PROGRAM_NUMBER"] != 0:
                 # Source warning conflicts with the observed dominant program 1.
                 # Audit it without discarding almost all experiments.
@@ -191,13 +198,14 @@ def build(dataset, output, window_samples=20, include_incomplete=False):
                           "excluded_incomplete_rows", "non_cutting_rows",
                           "cutting_rows_before_quality_filter", "invalid_numeric_rows",
                           "suspect_rows", "flag_feedrate_50", "flag_x_position_198",
-                          "flag_program_nonzero", "short_segment_tail_rows")},
+                          "flag_spindle_below_speed", "flag_program_nonzero", "short_segment_tail_rows")},
                       "clean_rows": kept, "windows": extracted})
     train = [row for row in windows if row["split"] == "train"]
     if not train:
         raise ValueError("No training windows were produced")
     constants = [name for name in FEATURES if len({r[name] for r in train}) == 1]
     recommended = [name for name in FEATURES if name not in constants]
+    compact = [name for name in recommended if name.split("__")[0] in COMPACT_SIGNALS]
     for split in ("train", "validation", "test"):
         if {r["tool_condition"] for r in windows if r["split"] == split} != {"worn", "unworn"}:
             raise ValueError(f"Both classes required in {split}")
@@ -226,6 +234,8 @@ def build(dataset, output, window_samples=20, include_incomplete=False):
                 "candidate_sensor_features": FEATURES,
                 "constant_features_in_training_only": constants,
                 "recommended_sensor_features": recommended,
+                "compact_sensor_features": compact,
+                "min_spindle_velocity": MIN_SPINDLE_VELOCITY,
                 "optional_context_features": CONTEXT,
                 "target": "tool_worn", "label_mapping": {"unworn": 0, "worn": 1},
                 "source_sha256": hashes, "split_summary": summary}

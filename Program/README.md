@@ -3,13 +3,13 @@
 Use `Dataset/cleaned/window_features.csv` for the new window-based worn/unworn
 classification experiment. `prepare_clean_dataset.py` creates it from the original
 University of Michigan SMART Lab files in `Dataset`. Raw data and the original
-`Dataset/README.txt` are preserved. The older `Prepare_features_csv` script is kept
+`Dataset/README.txt` are preserved. The older `prepare_features_csv.py` script is kept
 as the three-signal baseline.
 
 ## Run
 
 Python 3.10 or newer is required. No third-party packages are needed.
-From the Mini Project directory:
+From the repository folder:
 
 ```powershell
 python Program/prepare_clean_dataset.py
@@ -47,6 +47,9 @@ training happens in this script.
    `X1_ActualPosition == 198`, using the warning in the original README. These
    are heuristic quality exclusions, not proof that every excluded reading is
    faulty. The raw source remains available for reviewing this policy.
+   Also exclude rows where `S1_ActualVelocity < 40`. The spindle cuts at about 53,
+   so these rows were recorded while it was stopped or still speeding up. This is
+   our own rule; it removes 40 more rows than the two README rules alone.
 6. Audit `M1_CURRENT_PROGRAM_NUMBER != 0` without excluding those rows. Although
    the source README also flags this condition, program number 1 dominates almost
    all experiments. Applying it as an exclusion would eliminate nearly all data.
@@ -56,7 +59,7 @@ training happens in this script.
    large variations could be part of the wear signal.
 
 The audit counts exclusions in order. `suspect_rows` counts the union of the
-feed-rate and X-position rules; their individual flag counts can overlap.
+feed-rate, X-position and spindle-speed rules; their individual flag counts can overlap.
 `flag_program_nonzero` is counted on numeric-valid cutting rows before suspect
 exclusion. Excluded incomplete runs are counted separately and not quality-screened.
 
@@ -107,6 +110,10 @@ columns remain in CSVs for reproducibility. The default data has **116 nonconsta
 sensor features** after excluding 8 training-constant columns. Nonconstant does
 not mean useful: compare smaller feature sets during training validation.
 
+The manifest also lists `compact_sensor_features`: 36 features from the current and
+power signals of X1, Y1 and S1. These relate most directly to cutting load, and a
+smaller set suits a dataset with only 14 runs.
+
 | Columns | How to use |
 | --- | --- |
 | `tool_worn` | Target: unworn = 0, worn = 1 |
@@ -129,15 +136,21 @@ pair 11/13 and test has 17/18, with additional worn runs 9 and 10 respectively.
 
 | Split | Experiment IDs | Unworn windows | Worn windows | Total |
 | --- | --- | ---: | ---: | ---: |
-| Train | 1, 2, 3, 6, 8, 12, 14, 15 | 135 | 125 | 260 |
-| Validation | 9, 11, 13 | 60 | 66 | 126 |
+| Train | 1, 2, 3, 6, 8, 12, 14, 15 | 134 | 123 | 257 |
+| Validation | 9, 11, 13 | 59 | 66 | 125 |
 | Test | 10, 17, 18 | 50 | 73 | 123 |
-| Total | 14 completed experiments | 245 | 264 | 509 |
+| Total | 14 completed experiments | 243 | 262 | 505 |
 
-Default output: **12,562 clean cutting readings and 509 complete windows**.
+Default output: **12,522 clean cutting readings and 505 complete windows**.
 Counts change when parameters, raw files or inclusion policies change. The generated
 audit and manifest are authoritative for each run. In particular, experiment 2
-loses many readings under the source heuristics and contributes only 3 windows.
+loses many readings under the source heuristics and contributes only 3 windows. In
+814 of its 859 README-flagged rows the spindle was off, so they are not usable cutting data.
+
+One-second windows (`--window-samples 10`) give 1,168 windows, including more from
+experiment 2. In an exploratory check on worn/unworn pairs left out of training, a
+16-unit ANN on the compact features scored macro F1 0.64 with 1 s windows and 0.71
+with 2 s windows, so 2 s remains the default. The test experiments were not used.
 
 ## Output files
 
