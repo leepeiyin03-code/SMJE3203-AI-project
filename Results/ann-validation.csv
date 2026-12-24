@@ -1,0 +1,5 @@
+check,macro_f1,balanced_accuracy,worn_recall,experiments_correct,experiments_checked
+"ANN, left-out pairs, 19 epochs",0.6763,0.6762,0.6425,7,10
+"ANN, left-out pairs, 100 epochs",0.683,0.6831,0.6201,7,10
+"ANN, left-out pairs, 300 epochs",0.667,0.6672,0.6089,7,10
+"Logistic regression, left-out pairs",0.5948,0.595,0.5475,5,10
