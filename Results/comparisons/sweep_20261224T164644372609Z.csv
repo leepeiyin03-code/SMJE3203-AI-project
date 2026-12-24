@@ -1,0 +1,4 @@
+pair,settings,macro_f1,balanced_accuracy,unworn_recall,worn_recall,FP,FN
+all pairs,"{""hidden_neurons"": 16, ""alpha"": 0.01, ""learning_rate"": 0.003, ""epochs"": 19, ""threshold"": 0.5}",0.6490769766631835,0.6490288592352447,0.689119170984456,0.6089385474860335,60,70
+all pairs,"{""hidden_neurons"": 16, ""alpha"": 0.1, ""learning_rate"": 0.003, ""epochs"": 19, ""threshold"": 0.5}",0.6464981320953176,0.6464381856601151,0.6839378238341969,0.6089385474860335,61,70
+all pairs,"{""hidden_neurons"": 16, ""alpha"": 1.0, ""learning_rate"": 0.003, ""epochs"": 19, ""threshold"": 0.5}",0.646928410482311,0.646843430688627,0.6735751295336787,0.6201117318435754,63,68

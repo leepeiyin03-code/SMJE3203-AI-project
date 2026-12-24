@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from train_ann import ROOT, load_data
-from validate_ann import PAIRS, TEST, held_out, pressure_check, summary
+from validate_ann import PAIRS, TEST, held_out, pressure_check, summary, threshold_summary
 
 
 class ANNValidationTests(unittest.TestCase):
@@ -49,6 +49,17 @@ class ANNValidationTests(unittest.TestCase):
         for result in (self.report["ann_pairs"], self.report["logistic_pairs"], *self.report["ann_longer_training"].values()):
             self.assertEqual({e["experiment_id"] for e in result["experiments"]}, {e for pair in PAIRS for e in pair})
             self.assertEqual(result["experiments_correct"], sum(e["correct"] for e in result["experiments"]))
+
+    def test_threshold_summary_exposes_false_alarm_and_miss_tradeoff(self):
+        experiments = np.repeat([1, 6], 2)
+        labels = np.array([0, 0, 1, 1])
+        scores = np.array([.4, .8, .6, .9])
+        lower = threshold_summary(experiments, labels, scores, .5)
+        higher = threshold_summary(experiments, labels, scores, .75)
+        self.assertEqual(lower["confusion_matrix"], [[1, 1], [0, 2]])
+        self.assertEqual(higher["confusion_matrix"], [[2, 0], [1, 1]])
+        self.assertLess(higher["false_worn_alarms"], lower["false_worn_alarms"])
+        self.assertGreater(higher["missed_worn_windows"], lower["missed_worn_windows"])
 
 
 if __name__ == "__main__":

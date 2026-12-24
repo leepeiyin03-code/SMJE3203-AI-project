@@ -13,7 +13,7 @@ class ANNArtifactTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.manifest, cls.rows = load_data(ROOT / "Dataset" / "cleaned")
-        cls.payload = json.loads((ROOT / "Results" / "dashboard-data.json").read_text(encoding="utf-8"))
+        cls.payload = json.loads((ROOT / "Results" / "model-export.json").read_text(encoding="utf-8"))
         cls.saved = np.load(ROOT / "Results" / "model.npz", allow_pickle=False)
 
     def test_scaler_fitted_only_on_training_inputs(self):

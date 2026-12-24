@@ -23,6 +23,7 @@ from train_ann import (ROOT, SEEDS, LogisticBaseline, StandardScaler, TinyANN, j
 PAIRS = [(1, 6), (2, 8), (3, 15), (11, 13), (12, 14)]
 TEST = (10, 17, 18)
 LONGER = (100, 300)
+THRESHOLDS = tuple(round(value, 2) for value in np.arange(0.30, 0.701, 0.05))
 EXPLAINED = ("S1_OutputPower__mean", "S1_OutputCurrent__mean", "X1_OutputCurrent__mean")
 
 
@@ -64,6 +65,45 @@ def summary(experiments, y, scores):
     } for e in sorted(set(experiments[used]))]
     result["experiments_correct"] = sum(e["correct"] for e in result["experiments"])
     return result
+
+
+def threshold_summary(experiments, y, scores, threshold):
+    """Summarize out-of-fold predictions at a proposed probability threshold."""
+    used = ~np.isnan(scores)
+    experiment_ids, labels, probabilities = experiments[used], y[used], scores[used]
+    predicted = probabilities >= threshold
+    tn = int(np.sum((labels == 0) & ~predicted))
+    fp = int(np.sum((labels == 0) & predicted))
+    fn = int(np.sum((labels == 1) & ~predicted))
+    tp = int(np.sum((labels == 1) & predicted))
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    unworn_recall = tn / (tn + fp) if tn + fp else 0.0
+    worn_f1 = 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0
+    unworn_f1 = 2 * tn / (2 * tn + fp + fn) if 2 * tn + fp + fn else 0.0
+    by_experiment = []
+    for experiment_id in sorted(set(experiment_ids)):
+        mask = experiment_ids == experiment_id
+        mean_score = float(np.mean(probabilities[mask]))
+        label = int(labels[mask][0])
+        window_accuracy = float(np.mean(predicted[mask] == labels[mask]))
+        by_experiment.append({
+            "experiment_id": int(experiment_id), "label": label,
+            "windows": int(np.sum(mask)), "window_accuracy": window_accuracy,
+            "mean_worn_score": mean_score,
+            "correct": bool((mean_score >= threshold) == bool(label)),
+        })
+    return {
+        "threshold": float(threshold),
+        "accuracy": (tn + tp) / len(labels) if len(labels) else 0.0,
+        "balanced_accuracy": (recall + unworn_recall) / 2,
+        "macro_f1": (worn_f1 + unworn_f1) / 2,
+        "precision": precision, "recall": recall,
+        "confusion_matrix": [[tn, fp], [fn, tp]],
+        "false_worn_alarms": fp, "missed_worn_windows": fn,
+        "n_windows": int(len(labels)), "experiments": by_experiment,
+        "experiments_correct": sum(item["correct"] for item in by_experiment),
+    }
 
 
 def pressure_check(experiments, pressure, x, y, epochs):
@@ -124,12 +164,18 @@ def run(data, results):
     x, y = matrix(development, manifest["compact_sensor_features"]), targets(development)
     score = lambda groups, fit: summary(experiments, y, held_out(experiments, groups, x, y, fit))
     ann = lambda n: (lambda a, b, c: fit_ann(a, b, c, n))
+    ann_oof_scores = held_out(experiments, PAIRS, x, y, ann(epochs))
+    ann_pair_summary = summary(experiments, y, ann_oof_scores)
 
     pressure = {int(row["experiment_id"]): float(row["clamp_pressure"]) for row in development}
     report = {
         "epochs": epochs, "epochs_source": "Median best epoch of the selected model's three saved runs",
         "seeds": list(SEEDS), "pairs": PAIRS, "test_experiments_not_predicted": list(TEST),
-        "ann_pairs": score(PAIRS, ann(epochs)),
+        "ann_pairs": ann_pair_summary,
+        "ann_threshold_analysis": [
+            threshold_summary(experiments, y, ann_oof_scores, threshold)
+            for threshold in THRESHOLDS
+        ],
         "ann_longer_training": {str(n): score(PAIRS, ann(n)) for n in LONGER},
         "logistic_pairs": score(PAIRS, fit_logistic),
         "clamp_pressure_check": pressure_check(experiments, pressure, x, y, epochs),
@@ -138,9 +184,18 @@ def run(data, results):
     json_write(results / "ann-validation.json", report)
     with (results / "ann-validation.csv").open("w", newline="", encoding="utf-8") as output:
         writer = csv.writer(output)
-        writer.writerow(["check", "macro_f1", "balanced_accuracy", "worn_recall", "experiments_correct", "experiments_checked"])
+        writer.writerow(["check", "macro_f1", "balanced_accuracy", "worn_recall",
+                         "false_worn_alarms", "missed_worn_windows",
+                         "experiments_correct", "experiments_checked"])
         for name, r in table_rows(report):
-            writer.writerow([name, *(round(r[k], 4) for k in ("macro_f1", "balanced_accuracy", "recall")), r["experiments_correct"], len(r["experiments"])])
+            _, fp, fn, _ = np.asarray(r["confusion_matrix"]).ravel().tolist()
+            writer.writerow([name, *(round(r[k], 4) for k in ("macro_f1", "balanced_accuracy", "recall")),
+                             fp, fn, r["experiments_correct"], len(r["experiments"])])
+        for r in report["ann_threshold_analysis"]:
+            writer.writerow([f"ANN threshold {r['threshold']:.2f}", round(r["macro_f1"], 4),
+                             round(r["balanced_accuracy"], 4), round(r["recall"], 4),
+                             r["false_worn_alarms"], r["missed_worn_windows"],
+                             r["experiments_correct"], len(r["experiments"])])
     return report
 
 
@@ -159,6 +214,12 @@ def main():
     print(f"{'Check':42s}{'Macro F1':>9s}{'Recall':>8s}{'Experiments':>13s}")
     for name, r in table_rows(report):
         print(f"{name:42s}{r['macro_f1']:9.3f}{r['recall']:8.3f}{r['experiments_correct']:9d}/{len(r['experiments'])}")
+    print("\nANN threshold trade-off on the same left-out-pair predictions")
+    print(f"{'Threshold':>9s}{'Macro F1':>10s}{'Bal acc':>9s}{'Precision':>10s}{'Recall':>8s}{'FP':>6s}{'FN':>6s}{'Runs':>8s}")
+    for row in report["ann_threshold_analysis"]:
+        print(f"{row['threshold']:9.2f}{row['macro_f1']:10.3f}{row['balanced_accuracy']:9.3f}"
+              f"{row['precision']:10.3f}{row['recall']:8.3f}{row['false_worn_alarms']:6d}"
+              f"{row['missed_worn_windows']:6d}{row['experiments_correct']:5d}/10")
     print("\nClamp pressure, average of five pairs")
     for name, r in report["clamp_pressure_check"].items():
         print(f"  {name:8s}macro F1 {r['macro_f1']:.3f}  recall {r['recall']:.3f}  ", [(p["pair"], round(p["macro_f1"], 2), p["training_experiments"]) for p in r["pairs"]])

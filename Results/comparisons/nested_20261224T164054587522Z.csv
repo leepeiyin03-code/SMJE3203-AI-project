@@ -1,0 +1,6 @@
+pair,settings,macro_f1,balanced_accuracy,unworn_recall,worn_recall,FP,FN
+"(1, 6)","{""hidden_neurons"": 8, ""alpha"": 1.0, ""learning_rate"": 0.003, ""epochs"": 80, ""threshold"": 0.5, ""batch_size"": 32, ""experiment_balanced"": true}",0.7618015787029871,0.7653316645807259,0.7659574468085106,0.7647058823529411,11,8
+"(2, 8)","{""hidden_neurons"": 8, ""alpha"": 1.0, ""learning_rate"": 0.003, ""epochs"": 80, ""threshold"": 0.5, ""batch_size"": 32, ""experiment_balanced"": true}",0.4117647058823529,0.5,0.0,1.0,3,0
+"(3, 15)","{""hidden_neurons"": 8, ""alpha"": 1.0, ""learning_rate"": 0.003, ""epochs"": 80, ""threshold"": 0.5, ""batch_size"": 32, ""experiment_balanced"": false}",0.6218181818181818,0.62,0.84,0.4,4,9
+"(11, 13)","{""hidden_neurons"": 8, ""alpha"": 1.0, ""learning_rate"": 0.003, ""epochs"": 80, ""threshold"": 0.5, ""batch_size"": 32, ""experiment_balanced"": true}",0.6734279918864097,0.6893159806295399,0.9322033898305084,0.44642857142857145,4,31
+"(12, 14)","{""hidden_neurons"": 8, ""alpha"": 1.0, ""learning_rate"": 0.003, ""epochs"": 80, ""threshold"": 0.5, ""batch_size"": 32, ""experiment_balanced"": false}",0.6906177306797622,0.6911206678472046,0.576271186440678,0.8059701492537313,25,13

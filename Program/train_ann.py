@@ -1,7 +1,9 @@
-"""Train small CNC tool-wear ANNs and export a browser-compatible ensemble.
+"""Train and evaluate CNC tool-wear networks.
 
-Run with a Python containing NumPy: python Program/train_ann.py
-See TRAINING.md for the installed runtime, experiment protocol and limitations.
+Start with SETTINGS and CONFIGURATIONS below. Run manually:
+    python Program/train_ann.py
+Training selects the architecture on validation experiments before scoring test.
+See TRAINING.md for the experiment protocol and interpretation of results.
 """
 
 import argparse
@@ -17,9 +19,37 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SEEDS = (7, 21, 42)
-THRESHOLD = 0.5
-ALPHA = 0.01
+
+# 1. EDIT THESE SETTINGS FOR THE MAIN TRAINING RUN.
+# Comparison experiments have their own SETTINGS in compare_ann.py.
+SETTINGS = {
+    "dataset": "cleaned",       # Folder under Dataset; cleaned_10 uses shorter windows
+    "output": "Results/reference_ann",        # Change to Results/my_run to preserve an earlier run
+    "seeds": (7, 21, 42),       # Three networks; average their probability outputs
+    "alpha": 1.0,               # L2 weight penalty strength
+    "learning_rate": 0.003,     # Adam update size; keep this key in main settings
+    "batch_size": 32,           # Default for main training; comparisons pass their own value
+    "max_epochs": 300,          # Maximum training passes; early stopping may stop sooner
+    "patience": 30,             # Epochs to wait without sufficient improvement
+    "min_delta": 0.0001,        # Improvement needed to reset patience
+    "threshold": 0.50,          # Worn if ensemble probability >= this value
+}
+
+# Each candidate has one hidden ReLU layer and one sigmoid output.
+# Keep a single entry here if you want to train only one architecture.
+CONFIGURATIONS = [
+    {"name": "Compact ANN - 8 neurons", "feature_key": "compact_sensor_features", "units": 8},
+]
+
+# Baseline settings are separate from the neural-network settings.
+BASELINE_SETTINGS = {"learning_rate": 0.003, "epochs": 1000, "alpha": 1.0}
+
+# Compatibility names used by the validation scripts.
+SEEDS = tuple(SETTINGS["seeds"])
+THRESHOLD = SETTINGS["threshold"]
+ALPHA = SETTINGS["alpha"]
+
+# IDs, labels and experiment context are excluded from sensor inputs.
 FORBIDDEN_FEATURES = {
     "experiment_id", "split", "tool_condition", "tool_worn", "window_id",
     "start_sample", "end_sample", "n_samples", "sample_index",
@@ -28,6 +58,32 @@ FORBIDDEN_FEATURES = {
 }
 
 
+def validate_settings(max_epochs):
+    """Catch invalid edits before starting a training run."""
+    positive_integers = {
+        "max_epochs": max_epochs, "batch_size": SETTINGS["batch_size"],
+        "patience": SETTINGS["patience"],
+    }
+    for name, value in positive_integers.items():
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    for name in ("alpha", "learning_rate", "min_delta", "threshold"):
+        if not np.isfinite(SETTINGS[name]):
+            raise ValueError(f"{name} must be finite")
+    if ALPHA < 0 or SETTINGS["learning_rate"] <= 0 or SETTINGS["min_delta"] < 0:
+        raise ValueError("Use alpha >= 0, learning_rate > 0, min_delta >= 0")
+    if not 0 < THRESHOLD < 1:
+        raise ValueError("threshold must be between 0 and 1")
+    if not SEEDS or len(set(SEEDS)) != len(SEEDS):
+        raise ValueError("Use a nonempty list of distinct seeds")
+    if not CONFIGURATIONS:
+        raise ValueError("Keep at least one configuration")
+    for configuration in CONFIGURATIONS:
+        if not isinstance(configuration["units"], int) or configuration["units"] < 1:
+            raise ValueError("Hidden neuron counts must be positive integers")
+
+
+# 2. MATH: scaling, activation, loss, gradients and optimizer.
 def sigmoid(values):
     values = np.asarray(values, dtype=float)
     result = np.empty_like(values)
@@ -84,16 +140,17 @@ class Adam:
                 raise ValueError("Non-finite model parameter")
 
 
-def ann_loss_gradients(values, y, parameters, alpha, training_size):
+def ann_loss_gradients(values, y, parameters, alpha, training_size, sample_weight=None):
     """Stable binary cross-entropy plus alpha/(2*n_train) weight penalty."""
     w1, b1, w2, b2 = parameters
     preactivation = values @ w1 + b1
     hidden = np.maximum(preactivation, 0)
     logits = hidden @ w2 + b2
     target = np.asarray(y, dtype=float).reshape(-1, 1)
-    loss = float(np.mean(np.logaddexp(0, logits) - target * logits)
+    weights = np.ones_like(target) if sample_weight is None else np.asarray(sample_weight).reshape(-1, 1)
+    loss = float(np.mean(weights * (np.logaddexp(0, logits) - target * logits))
                  + alpha / (2 * training_size) * (np.sum(w1 * w1) + np.sum(w2 * w2)))
-    output_delta = (sigmoid(logits) - target) / len(values)
+    output_delta = weights * (sigmoid(logits) - target) / len(values)
     dw2 = hidden.T @ output_delta + alpha / training_size * w2
     db2 = output_delta.sum(axis=0)
     hidden_delta = (output_delta @ w2.T) * (preactivation > 0)
@@ -103,19 +160,32 @@ def ann_loss_gradients(values, y, parameters, alpha, training_size):
 
 
 class TinyANN:
-    def __init__(self, input_count, units, seed):
+    """One hidden layer: inputs -> ReLU -> sigmoid probability."""
+    def __init__(self, input_count, units, seed, alpha=ALPHA,
+                 learning_rate=SETTINGS["learning_rate"], batch_size=SETTINGS["batch_size"]):
+        self.alpha = alpha
+        self.batch_size = batch_size
         self.rng = np.random.default_rng(seed)
         self.coefs_ = [self.rng.normal(0, np.sqrt(2 / input_count), (input_count, units)),
                        self.rng.normal(0, np.sqrt(1 / units), (units, 1))]
         self.intercepts_ = [np.zeros(units), np.zeros(1)]
         self.parameters = [self.coefs_[0], self.intercepts_[0], self.coefs_[1], self.intercepts_[1]]
-        self.optimizer = Adam(self.parameters)
+        self.optimizer = Adam(self.parameters, rate=learning_rate)
 
-    def partial_fit(self, values, y, classes=None):
+    def partial_fit(self, values, y, classes=None, sample_weight=None):
+        """Train for one epoch, shuffling windows before mini-batch updates."""
+        if sample_weight is not None:
+            sample_weight = np.asarray(sample_weight, dtype=float)
+            if (sample_weight.shape != (len(values),) or not np.isfinite(sample_weight).all()
+                    or np.any(sample_weight <= 0)):
+                raise ValueError('Weights must be finite, positive and match training rows')
+            sample_weight = sample_weight / np.mean(sample_weight)
         indices = self.rng.permutation(len(values))
-        for offset in range(0, len(values), 32):
-            batch = indices[offset:offset + 32]
-            _, gradients = ann_loss_gradients(values[batch], y[batch], self.parameters, ALPHA, len(values))
+        for offset in range(0, len(values), self.batch_size):
+            batch = indices[offset:offset + self.batch_size]
+            weights = None if sample_weight is None else sample_weight[batch]
+            _, gradients = ann_loss_gradients(values[batch], y[batch], self.parameters,
+                                              self.alpha, len(values), weights)
             self.optimizer.update(self.parameters, gradients)
         return self
 
@@ -131,11 +201,12 @@ class LogisticBaseline:
         self.weights = np.zeros((values.shape[1], 1))
         self.bias = np.zeros(1)
         parameters = [self.weights, self.bias]
-        optimizer = Adam(parameters)
+        optimizer = Adam(parameters, rate=BASELINE_SETTINGS["learning_rate"])
         target = np.asarray(y, dtype=float).reshape(-1, 1)
-        for _ in range(1000):
+        for _ in range(BASELINE_SETTINGS["epochs"]):
             delta = (sigmoid(values @ self.weights + self.bias) - target) / len(values)
-            gradients = [values.T @ delta + 1 / len(values) * self.weights, delta.sum(axis=0)]
+            gradients = [values.T @ delta + BASELINE_SETTINGS["alpha"] / len(values) * self.weights,
+                         delta.sum(axis=0)]
             optimizer.update(parameters, gradients)
         return self
 
@@ -144,6 +215,7 @@ class LogisticBaseline:
         return np.column_stack((1 - p, p))
 
 
+# 3. DATA: load prepared splits and reject experiment leakage.
 def read_rows(path):
     with path.open(newline="", encoding="utf-8-sig") as source:
         return list(csv.DictReader(source))
@@ -192,6 +264,7 @@ def targets(rows):
     return np.asarray([int(row["tool_worn"]) for row in rows], dtype=int)
 
 
+# 4. TRAINING AND EVALUATION HELPERS.
 def metrics(y, probabilities):
     predicted = np.asarray(probabilities) >= THRESHOLD
     counts = confusion(y, predicted)
@@ -215,8 +288,12 @@ def metrics(y, probabilities):
 
 
 def train_member(x_train, y_train, x_validation, y_validation, units, seed,
-                 max_epochs=300, patience=30, min_delta=1e-4):
-    model = TinyANN(x_train.shape[1], units, seed)
+                 max_epochs=SETTINGS["max_epochs"], patience=SETTINGS["patience"],
+                 min_delta=SETTINGS["min_delta"]):
+    """Train one seed; restore the checkpoint with minimum validation loss."""
+    model = TinyANN(x_train.shape[1], units, seed, alpha=ALPHA,
+                    learning_rate=SETTINGS["learning_rate"],
+                    batch_size=SETTINGS["batch_size"])
     best_model = None
     best_loss = float("inf")
     best_epoch = 0
@@ -261,7 +338,7 @@ def export_model(features, scaler, members):
 
 
 def portable_probability(model, values):
-    """Independent scalar inference, following the exact browser JSON layout."""
+    """Independent scalar inference, following the portable JSON layout."""
     standardized = [(float(value) - mean) / scale for value, mean, scale in
                     zip(values, model["mean"], model["scale"], strict=True)]
     probabilities = []
@@ -285,14 +362,8 @@ def json_write(path, data):
     path.write_text(json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
-def run(data_directory, output_directory, max_epochs=300):
-    started = time.perf_counter()
-    manifest, rows = load_data(data_directory)
-    configurations = [
-        {"name": "Compact ANN · 8 neurons", "feature_key": "compact_sensor_features", "units": 8},
-        {"name": "Compact ANN · 16 neurons", "feature_key": "compact_sensor_features", "units": 16},
-        {"name": "Extended ANN · 8 neurons", "feature_key": "recommended_sensor_features", "units": 8},
-    ]
+def train_candidates(manifest, rows, configurations, max_epochs):
+    """Fit each candidate using training windows and explicit validation stopping."""
     y_train, y_validation = targets(rows["train"]), targets(rows["validation"])
     comparison, fitted = [], []
     # No test predictions, losses, or scores are computed in this selection loop.
@@ -326,6 +397,11 @@ def run(data_directory, output_directory, max_epochs=300):
             "runs": seed_metrics,
         })
         fitted.append({"features": features, "scaler": scaler, "members": members, "curves": curves})
+    return comparison, fitted
+
+
+def select_candidate(comparison, fitted):
+    """Choose by validation macro F1, then balanced accuracy and smaller size."""
     chosen_index = max(range(len(comparison)), key=lambda index: (
         comparison[index]["validation_macro_f1_mean"],
         comparison[index]["validation_balanced_accuracy_mean"],
@@ -333,6 +409,42 @@ def run(data_directory, output_directory, max_epochs=300):
     ))
     chosen = comparison[chosen_index]
     trained = fitted[chosen_index]
+    return chosen, trained
+
+
+def save_results(output_directory, payload, trained, baseline_scaler, baseline_model):
+    """Write portable JSON, numeric weights, and human-readable CSV predictions."""
+    per_experiment = payload["per_experiment"]
+    all_windows = payload["windows"]
+    output_directory.mkdir(parents=True, exist_ok=True)
+    json_write(output_directory / "model-export.json", payload)
+    json_write(output_directory / "metrics.json", {key: payload[key] for key in
+               ("metadata", "data_summary", "comparison", "selected", "baseline")})
+    json_write(output_directory / "per-experiment.json", per_experiment)
+    arrays = {"mean": trained["scaler"].mean_, "scale": trained["scaler"].scale_,
+              "features": np.asarray(trained["features"]),
+              "baseline_mean": baseline_scaler.mean_, "baseline_scale": baseline_scaler.scale_,
+              "baseline_weights": baseline_model.weights, "baseline_bias": baseline_model.bias}
+    for index, member in enumerate(trained["members"]):
+        arrays.update({f"member_{index}_w1": member.coefs_[0], f"member_{index}_b1": member.intercepts_[0],
+                       f"member_{index}_w2": member.coefs_[1], f"member_{index}_b2": member.intercepts_[1]})
+    np.savez_compressed(output_directory / "model.npz", **arrays)
+    with (output_directory / "predictions.csv").open("w", newline="", encoding="utf-8") as output:
+        writer = csv.DictWriter(output, fieldnames=["id", "experiment_id", "split", "label", "prediction", "probability"])
+        writer.writeheader()
+        writer.writerows({key: row[key] for key in writer.fieldnames} for row in all_windows)
+
+
+def run(data_directory, output_directory, max_epochs=SETTINGS["max_epochs"]):
+    """Load -> train candidates -> select -> evaluate -> save."""
+    validate_settings(max_epochs)
+    print(f"Training settings: batch_size={SETTINGS['batch_size']}, "
+          f"alpha={ALPHA}, learning_rate={SETTINGS['learning_rate']}", flush=True)
+    started = time.perf_counter()
+    manifest, rows = load_data(data_directory)
+    configurations = CONFIGURATIONS
+    comparison, fitted = train_candidates(manifest, rows, configurations, max_epochs)
+    chosen, trained = select_candidate(comparison, fitted)
     selected = {key: chosen[key] for key in ("name", "feature_count", "hidden_units")}
     selected.update({"seeds": list(SEEDS), "ensemble_members": len(SEEDS),
                      "selection_rule": "Highest mean validation macro F1 across seeds; ties by mean balanced accuracy, then fewer parameters. Selected configuration uses the mean probability of all three seeds.",
@@ -342,9 +454,9 @@ def run(data_directory, output_directory, max_epochs=300):
     baseline_features = manifest["compact_sensor_features"]
     baseline_scaler = StandardScaler().fit(matrix(rows["train"], baseline_features))
     baseline_model = LogisticBaseline()
-    baseline_model.fit(baseline_scaler.transform(matrix(rows["train"], baseline_features)), y_train)
+    baseline_model.fit(baseline_scaler.transform(matrix(rows["train"], baseline_features)), targets(rows["train"]))
     baseline = {"name": "Logistic regression", "feature_count": len(baseline_features),
-                "L2_strength": 1.0, "epochs": 1000, "metrics": {}}
+                "L2_strength": BASELINE_SETTINGS["alpha"], "epochs": BASELINE_SETTINGS["epochs"], "metrics": {}}
     all_windows, per_experiment = [], []
     maximum_parity_error = 0.0
     for split in ("train", "validation", "test"):
@@ -394,8 +506,9 @@ def run(data_directory, output_directory, max_epochs=300):
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "python_version": platform.python_version(), "numpy_version": np.__version__,
         "implementation": "NumPy dense ANN with explicit Adam/backprop", "elapsed_seconds": time.perf_counter() - started,
-        "max_epochs": max_epochs, "patience": 30, "min_delta": 1e-4, "L2_alpha": ALPHA,
-        "batch_size": 32, "learning_rate": 0.003, "early_stopping": "Explicit validation loss; restore minimum-loss epoch; no internal random split",
+        "max_epochs": max_epochs, "patience": SETTINGS["patience"],
+        "min_delta": SETTINGS["min_delta"], "L2_alpha": ALPHA,
+        "batch_size": SETTINGS["batch_size"], "learning_rate": SETTINGS["learning_rate"], "early_stopping": "Explicit validation loss; restore minimum-loss epoch; no internal random split",
         "scaler_fit_split": "train", "test_used_for_selection": False,
         "portable_max_probability_error": maximum_parity_error,
         "input_sha256": {name: hashlib.sha256((data_directory / name).read_bytes()).hexdigest()
@@ -403,7 +516,7 @@ def run(data_directory, output_directory, max_epochs=300):
         "limitations": [
             "Only 14 independent completed experiments; eight training runs.",
             "Windows from the same experiment are correlated.",
-            "One fixed validation split; grouped cross-validation has not yet been performed.",
+            "Main model selection uses one fixed validation split; grouped comparisons run separately.",
             "The spindle-speed cutoff of 40 is a heuristic.",
             "Probabilities are uncalibrated model scores, not a physical percentage of tool wear.",
             "The test set was evaluated after selecting the model; do not retune using its results.",
@@ -412,23 +525,7 @@ def run(data_directory, output_directory, max_epochs=300):
     payload = {"metadata": metadata, "data_summary": summary, "comparison": comparison,
                "selected": selected, "baseline": baseline, "model": portable,
                "windows": all_windows, "curves": trained["curves"], "per_experiment": per_experiment}
-    output_directory.mkdir(parents=True, exist_ok=True)
-    json_write(output_directory / "dashboard-data.json", payload)
-    json_write(output_directory / "metrics.json", {key: payload[key] for key in
-               ("metadata", "data_summary", "comparison", "selected", "baseline")})
-    json_write(output_directory / "per-experiment.json", per_experiment)
-    arrays = {"mean": trained["scaler"].mean_, "scale": trained["scaler"].scale_,
-              "features": np.asarray(trained["features"]),
-              "baseline_mean": baseline_scaler.mean_, "baseline_scale": baseline_scaler.scale_,
-              "baseline_weights": baseline_model.weights, "baseline_bias": baseline_model.bias}
-    for index, member in enumerate(trained["members"]):
-        arrays.update({f"member_{index}_w1": member.coefs_[0], f"member_{index}_b1": member.intercepts_[0],
-                       f"member_{index}_w2": member.coefs_[1], f"member_{index}_b2": member.intercepts_[1]})
-    np.savez_compressed(output_directory / "model.npz", **arrays)
-    with (output_directory / "predictions.csv").open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(output, fieldnames=["id", "experiment_id", "split", "label", "prediction", "probability"])
-        writer.writeheader()
-        writer.writerows({key: row[key] for key in writer.fieldnames} for row in all_windows)
+    save_results(output_directory, payload, trained, baseline_scaler, baseline_model)
     print("\nSELECTED", selected["name"], flush=True)
     for split, score in selected["metrics"].items():
         print(split, json.dumps(score), flush=True)
@@ -437,14 +534,20 @@ def run(data_directory, output_directory, max_epochs=300):
     return payload
 
 
+# 5. COMMAND-LINE ENTRY POINT.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=ROOT / "Dataset" / "cleaned")
-    parser.add_argument("--output", type=Path, default=ROOT / "Results")
-    parser.add_argument("--max-epochs", type=int, default=300)
+    parser.add_argument("--data", type=Path, default=ROOT / "Dataset" / SETTINGS["dataset"])
+    parser.add_argument("--output", type=Path, default=ROOT / SETTINGS["output"])
+    parser.add_argument("--max-epochs", type=int, default=SETTINGS["max_epochs"])
+    parser.add_argument("--batch-size", type=int, default=SETTINGS["batch_size"],
+                        help="Windows per ANN weight update (overrides SETTINGS)")
     arguments = parser.parse_args()
     if arguments.max_epochs < 1:
         parser.error("--max-epochs must be positive")
+    if arguments.batch_size < 1:
+        parser.error("--batch-size must be positive")
+    SETTINGS["batch_size"] = arguments.batch_size
     run(arguments.data.resolve(), arguments.output.resolve(), arguments.max_epochs)
 
 

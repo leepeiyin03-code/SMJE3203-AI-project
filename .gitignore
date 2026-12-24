@@ -1,7 +1,8 @@
 __pycache__/
 *.py[cod]
 /Dataset/cleaned/
+/Dataset/cleaned_10/
 /.venv/
 /Results/*.joblib
 /Results/*.npz
-/Dashboard/.openai/local/
+/Results/**/*.npz

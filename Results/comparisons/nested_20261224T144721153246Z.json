@@ -1,0 +1,1785 @@
+{
+  "settings": {
+    "dataset": "cleaned",
+    "mode": "nested",
+    "feature_key": "compact_sensor_features",
+    "hidden_neurons": [
+      16
+    ],
+    "alpha": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "learning_rate": [
+      0.003
+    ],
+    "epochs": [
+      19
+    ],
+    "threshold": [
+      0.5
+    ],
+    "seeds": [
+      7,
+      21,
+      42
+    ]
+  },
+  "window_samples": 20,
+  "test_experiments_excluded": [
+    10,
+    17,
+    18
+  ],
+  "limitations": "Prior manual decisions used these development experiments. Nested results reduce selection leakage for this configured search, but are not a fresh independent final test. Experiment 9 is training-only.",
+  "folds": [
+    {
+      "held_pair": [
+        1,
+        6
+      ],
+      "selected_settings": {
+        "hidden_neurons": 16,
+        "alpha": 1.0,
+        "learning_rate": 0.003,
+        "epochs": 19,
+        "threshold": 0.5
+      },
+      "inner_comparisons": [
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.01,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6254295532646048,
+            "balanced_accuracy": 0.6254369390647143,
+            "macro_f1": 0.6254295532646048,
+            "precision": 0.6232876712328768,
+            "recall": 0.6275862068965518,
+            "confusion_matrix": [
+              [
+                91,
+                55
+              ],
+              [
+                54,
+                91
+              ]
+            ],
+            "false_worn_alarms": 55,
+            "missed_worn_windows": 54,
+            "n_windows": 291,
+            "experiments": [
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9898212150431868,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.2,
+                "mean_worn_score": 0.6215650998929027,
+                "correct": false
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9626741046602965,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.864406779661017,
+                "mean_worn_score": 0.30386782209490265,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.5932203389830508,
+                "mean_worn_score": 0.46821981630815035,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.35714285714285715,
+                "mean_worn_score": 0.4516505099884628,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.7611940298507462,
+                "mean_worn_score": 0.6475481288574471,
+                "correct": true
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.8666666666666667,
+                "mean_worn_score": 0.6746360706404382,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.1,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6254295532646048,
+            "balanced_accuracy": 0.6254369390647143,
+            "macro_f1": 0.6254295532646048,
+            "precision": 0.6232876712328768,
+            "recall": 0.6275862068965518,
+            "confusion_matrix": [
+              [
+                91,
+                55
+              ],
+              [
+                54,
+                91
+              ]
+            ],
+            "false_worn_alarms": 55,
+            "missed_worn_windows": 54,
+            "n_windows": 291,
+            "experiments": [
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9896816063799497,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.2,
+                "mean_worn_score": 0.6204041675764667,
+                "correct": false
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9629632228586292,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.864406779661017,
+                "mean_worn_score": 0.3046219633331721,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.5932203389830508,
+                "mean_worn_score": 0.46740535742457934,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.35714285714285715,
+                "mean_worn_score": 0.4524185719984337,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.7611940298507462,
+                "mean_worn_score": 0.6464182126409014,
+                "correct": true
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.8666666666666667,
+                "mean_worn_score": 0.6776221831840749,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 1.0,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6323024054982818,
+            "balanced_accuracy": 0.6323334907888521,
+            "macro_f1": 0.6322850360782739,
+            "precision": 0.6283783783783784,
+            "recall": 0.6413793103448275,
+            "confusion_matrix": [
+              [
+                91,
+                55
+              ],
+              [
+                52,
+                93
+              ]
+            ],
+            "false_worn_alarms": 55,
+            "missed_worn_windows": 52,
+            "n_windows": 291,
+            "experiments": [
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.988027385578533,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.2,
+                "mean_worn_score": 0.6163256453622854,
+                "correct": false
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9592954711550593,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.864406779661017,
+                "mean_worn_score": 0.31461755226796856,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.5932203389830508,
+                "mean_worn_score": 0.46945461383792897,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.375,
+                "mean_worn_score": 0.4594460971892676,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.7761194029850746,
+                "mean_worn_score": 0.641753575435211,
+                "correct": true
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.8666666666666667,
+                "mean_worn_score": 0.6927670536861318,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        }
+      ],
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.7654320987654321,
+        "balanced_accuracy": 0.7653316645807259,
+        "macro_f1": 0.7618015787029871,
+        "precision": 0.7027027027027027,
+        "recall": 0.7647058823529411,
+        "confusion_matrix": [
+          [
+            36,
+            11
+          ],
+          [
+            8,
+            26
+          ]
+        ],
+        "false_worn_alarms": 11,
+        "missed_worn_windows": 8,
+        "n_windows": 81,
+        "experiments": [
+          {
+            "experiment_id": 1,
+            "label": 0,
+            "windows": 47,
+            "window_accuracy": 0.7659574468085106,
+            "mean_worn_score": 0.38236490673262785,
+            "correct": true
+          },
+          {
+            "experiment_id": 6,
+            "label": 1,
+            "windows": 34,
+            "window_accuracy": 0.7647058823529411,
+            "mean_worn_score": 0.5696730247044396,
+            "correct": true
+          }
+        ],
+        "experiments_correct": 2
+      }
+    },
+    {
+      "held_pair": [
+        2,
+        8
+      ],
+      "selected_settings": {
+        "hidden_neurons": 16,
+        "alpha": 0.1,
+        "learning_rate": 0.003,
+        "epochs": 19,
+        "threshold": 0.5
+      },
+      "inner_comparisons": [
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.01,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.643646408839779,
+            "balanced_accuracy": 0.6390452876376989,
+            "macro_f1": 0.6380533099776002,
+            "precision": 0.6482758620689655,
+            "recall": 0.5465116279069767,
+            "confusion_matrix": [
+              [
+                139,
+                51
+              ],
+              [
+                78,
+                94
+              ]
+            ],
+            "false_worn_alarms": 51,
+            "missed_worn_windows": 78,
+            "n_windows": 362,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.7446808510638298,
+                "mean_worn_score": 0.3646481635103018,
+                "correct": true
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.52,
+                "mean_worn_score": 0.43035056098110674,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.38235294117647056,
+                "mean_worn_score": 0.43760046628862936,
+                "correct": false
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.9322033898305084,
+                "mean_worn_score": 0.2656226508963023,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.6101694915254238,
+                "mean_worn_score": 0.4501263614456359,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.39285714285714285,
+                "mean_worn_score": 0.46492544167729716,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.8059701492537313,
+                "mean_worn_score": 0.6822281279714553,
+                "correct": true
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.3333333333333333,
+                "mean_worn_score": 0.4585685498557839,
+                "correct": false
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.1,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6464088397790055,
+            "balanced_accuracy": 0.6419522643818849,
+            "macro_f1": 0.6411066703844843,
+            "precision": 0.6506849315068494,
+            "recall": 0.5523255813953488,
+            "confusion_matrix": [
+              [
+                139,
+                51
+              ],
+              [
+                77,
+                95
+              ]
+            ],
+            "false_worn_alarms": 51,
+            "missed_worn_windows": 77,
+            "n_windows": 362,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.7446808510638298,
+                "mean_worn_score": 0.36459563297662023,
+                "correct": true
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.52,
+                "mean_worn_score": 0.42991710688176554,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.38235294117647056,
+                "mean_worn_score": 0.43837589426894014,
+                "correct": false
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.9322033898305084,
+                "mean_worn_score": 0.26543893213490416,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.6101694915254238,
+                "mean_worn_score": 0.4502602709276508,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.39285714285714285,
+                "mean_worn_score": 0.46492316700643954,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.8059701492537313,
+                "mean_worn_score": 0.6817585958325849,
+                "correct": true
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.4,
+                "mean_worn_score": 0.46040237711679705,
+                "correct": false
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 1.0,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6464088397790055,
+            "balanced_accuracy": 0.6419522643818849,
+            "macro_f1": 0.6411066703844843,
+            "precision": 0.6506849315068494,
+            "recall": 0.5523255813953488,
+            "confusion_matrix": [
+              [
+                139,
+                51
+              ],
+              [
+                77,
+                95
+              ]
+            ],
+            "false_worn_alarms": 51,
+            "missed_worn_windows": 77,
+            "n_windows": 362,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.7446808510638298,
+                "mean_worn_score": 0.3655318460690485,
+                "correct": true
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.52,
+                "mean_worn_score": 0.4334134390853079,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.35294117647058826,
+                "mean_worn_score": 0.4372944438934323,
+                "correct": false
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.9322033898305084,
+                "mean_worn_score": 0.2774965313661979,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.6101694915254238,
+                "mean_worn_score": 0.4501476337831291,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.375,
+                "mean_worn_score": 0.46463014330757346,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.8208955223880597,
+                "mean_worn_score": 0.6768005984594752,
+                "correct": true
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.4666666666666667,
+                "mean_worn_score": 0.4901949408972718,
+                "correct": false
+              }
+            ],
+            "experiments_correct": 5
+          }
+        }
+      ],
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.7,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.4117647058823529,
+        "precision": 0.7,
+        "recall": 1.0,
+        "confusion_matrix": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "false_worn_alarms": 3,
+        "missed_worn_windows": 0,
+        "n_windows": 10,
+        "experiments": [
+          {
+            "experiment_id": 2,
+            "label": 0,
+            "windows": 3,
+            "window_accuracy": 0.0,
+            "mean_worn_score": 0.8703716919960295,
+            "correct": false
+          },
+          {
+            "experiment_id": 8,
+            "label": 1,
+            "windows": 7,
+            "window_accuracy": 1.0,
+            "mean_worn_score": 0.9816743567634958,
+            "correct": true
+          }
+        ],
+        "experiments_correct": 1
+      }
+    },
+    {
+      "held_pair": [
+        3,
+        15
+      ],
+      "selected_settings": {
+        "hidden_neurons": 16,
+        "alpha": 0.01,
+        "learning_rate": 0.003,
+        "epochs": 19,
+        "threshold": 0.5
+      },
+      "inner_comparisons": [
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.01,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6475903614457831,
+            "balanced_accuracy": 0.6480110336817655,
+            "macro_f1": 0.6473311967169952,
+            "precision": 0.632768361581921,
+            "recall": 0.6829268292682927,
+            "confusion_matrix": [
+              [
+                103,
+                65
+              ],
+              [
+                52,
+                112
+              ]
+            ],
+            "false_worn_alarms": 65,
+            "missed_worn_windows": 52,
+            "n_windows": 332,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.40425531914893614,
+                "mean_worn_score": 0.5645437504397415,
+                "correct": false
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.8909299965360423,
+                "correct": false
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.7884811858646014,
+                "correct": true
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9824966670864438,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.7966101694915254,
+                "mean_worn_score": 0.33481984880320853,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.6271186440677966,
+                "mean_worn_score": 0.4349616974492067,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.4642857142857143,
+                "mean_worn_score": 0.48058351061856264,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.6716417910447762,
+                "mean_worn_score": 0.590442704467219,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.1,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6475903614457831,
+            "balanced_accuracy": 0.6480110336817655,
+            "macro_f1": 0.6473311967169952,
+            "precision": 0.632768361581921,
+            "recall": 0.6829268292682927,
+            "confusion_matrix": [
+              [
+                103,
+                65
+              ],
+              [
+                52,
+                112
+              ]
+            ],
+            "false_worn_alarms": 65,
+            "missed_worn_windows": 52,
+            "n_windows": 332,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.40425531914893614,
+                "mean_worn_score": 0.5636459468925493,
+                "correct": false
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.8928408031838129,
+                "correct": false
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.787779052693362,
+                "correct": true
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9824155230647029,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.7966101694915254,
+                "mean_worn_score": 0.33507232118959385,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.6271186440677966,
+                "mean_worn_score": 0.434417424532684,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.4642857142857143,
+                "mean_worn_score": 0.48030446846093444,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.6716417910447762,
+                "mean_worn_score": 0.5897972448621966,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 1.0,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6385542168674698,
+            "balanced_accuracy": 0.639082462253194,
+            "macro_f1": 0.6380813953488372,
+            "precision": 0.6222222222222222,
+            "recall": 0.6829268292682927,
+            "confusion_matrix": [
+              [
+                100,
+                68
+              ],
+              [
+                52,
+                112
+              ]
+            ],
+            "false_worn_alarms": 68,
+            "missed_worn_windows": 52,
+            "n_windows": 332,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.3617021276595745,
+                "mean_worn_score": 0.5585040925698814,
+                "correct": false
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.8973166509324205,
+                "correct": false
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.7766358340367832,
+                "correct": true
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9810133803523158,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.7796610169491526,
+                "mean_worn_score": 0.34875610859522516,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.6271186440677966,
+                "mean_worn_score": 0.4343018397557687,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.4642857142857143,
+                "mean_worn_score": 0.4819007401261904,
+                "correct": false
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.6716417910447762,
+                "mean_worn_score": 0.5817039405088928,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        }
+      ],
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.525,
+        "balanced_accuracy": 0.5133333333333334,
+        "macro_f1": 0.5099935525467441,
+        "precision": 0.3888888888888889,
+        "recall": 0.4666666666666667,
+        "confusion_matrix": [
+          [
+            14,
+            11
+          ],
+          [
+            8,
+            7
+          ]
+        ],
+        "false_worn_alarms": 11,
+        "missed_worn_windows": 8,
+        "n_windows": 40,
+        "experiments": [
+          {
+            "experiment_id": 3,
+            "label": 0,
+            "windows": 25,
+            "window_accuracy": 0.56,
+            "mean_worn_score": 0.4082154279964574,
+            "correct": true
+          },
+          {
+            "experiment_id": 15,
+            "label": 1,
+            "windows": 15,
+            "window_accuracy": 0.4666666666666667,
+            "mean_worn_score": 0.4919555616705599,
+            "correct": false
+          }
+        ],
+        "experiments_correct": 1
+      }
+    },
+    {
+      "held_pair": [
+        11,
+        13
+      ],
+      "selected_settings": {
+        "hidden_neurons": 16,
+        "alpha": 1.0,
+        "learning_rate": 0.003,
+        "epochs": 19,
+        "threshold": 0.5
+      },
+      "inner_comparisons": [
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.01,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.5719844357976653,
+            "balanced_accuracy": 0.5611879626258949,
+            "macro_f1": 0.5366181484395489,
+            "precision": 0.6031746031746031,
+            "recall": 0.3089430894308943,
+            "confusion_matrix": [
+              [
+                109,
+                25
+              ],
+              [
+                85,
+                38
+              ]
+            ],
+            "false_worn_alarms": 25,
+            "missed_worn_windows": 85,
+            "n_windows": 257,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.851063829787234,
+                "mean_worn_score": 0.35322921563600734,
+                "correct": true
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9711628279401047,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.48,
+                "mean_worn_score": 0.4882985530912293,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.5294117647058824,
+                "mean_worn_score": 0.46936888166856466,
+                "correct": false
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9851611741574832,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.9661016949152542,
+                "mean_worn_score": 0.1983559644563351,
+                "correct": true
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.04477611940298507,
+                "mean_worn_score": 0.23044163004191154,
+                "correct": false
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.6666666666666666,
+                "mean_worn_score": 0.5307952148980599,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.1,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.5719844357976653,
+            "balanced_accuracy": 0.5611879626258949,
+            "macro_f1": 0.5366181484395489,
+            "precision": 0.6031746031746031,
+            "recall": 0.3089430894308943,
+            "confusion_matrix": [
+              [
+                109,
+                25
+              ],
+              [
+                85,
+                38
+              ]
+            ],
+            "false_worn_alarms": 25,
+            "missed_worn_windows": 85,
+            "n_windows": 257,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.851063829787234,
+                "mean_worn_score": 0.3544852942433239,
+                "correct": true
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9700018504935733,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.48,
+                "mean_worn_score": 0.48905479944477426,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.5294117647058824,
+                "mean_worn_score": 0.47153068504873646,
+                "correct": false
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9852639848446442,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.9661016949152542,
+                "mean_worn_score": 0.19931982980422727,
+                "correct": true
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.04477611940298507,
+                "mean_worn_score": 0.230848160314688,
+                "correct": false
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.6666666666666666,
+                "mean_worn_score": 0.5348909076191075,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 1.0,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.5836575875486382,
+            "balanced_accuracy": 0.57304938721029,
+            "macro_f1": 0.5502951806243765,
+            "precision": 0.625,
+            "recall": 0.3252032520325203,
+            "confusion_matrix": [
+              [
+                110,
+                24
+              ],
+              [
+                83,
+                40
+              ]
+            ],
+            "false_worn_alarms": 24,
+            "missed_worn_windows": 83,
+            "n_windows": 257,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.851063829787234,
+                "mean_worn_score": 0.3619146874410246,
+                "correct": true
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9646134993165466,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.52,
+                "mean_worn_score": 0.4885675385575914,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.5294117647058824,
+                "mean_worn_score": 0.47794179592613933,
+                "correct": false
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9822703451146716,
+                "correct": true
+              },
+              {
+                "experiment_id": 12,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 0.9661016949152542,
+                "mean_worn_score": 0.21132754554514335,
+                "correct": true
+              },
+              {
+                "experiment_id": 14,
+                "label": 1,
+                "windows": 67,
+                "window_accuracy": 0.04477611940298507,
+                "mean_worn_score": 0.23807212561350974,
+                "correct": false
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.8,
+                "mean_worn_score": 0.5428848966907946,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 5
+          }
+        }
+      ],
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.6695652173913044,
+        "balanced_accuracy": 0.6634382566585957,
+        "macro_f1": 0.6471253229974161,
+        "precision": 0.8,
+        "recall": 0.42857142857142855,
+        "confusion_matrix": [
+          [
+            53,
+            6
+          ],
+          [
+            32,
+            24
+          ]
+        ],
+        "false_worn_alarms": 6,
+        "missed_worn_windows": 32,
+        "n_windows": 115,
+        "experiments": [
+          {
+            "experiment_id": 11,
+            "label": 0,
+            "windows": 59,
+            "window_accuracy": 0.8983050847457628,
+            "mean_worn_score": 0.25456970264028556,
+            "correct": true
+          },
+          {
+            "experiment_id": 13,
+            "label": 1,
+            "windows": 56,
+            "window_accuracy": 0.42857142857142855,
+            "mean_worn_score": 0.4652277614489439,
+            "correct": false
+          }
+        ],
+        "experiments_correct": 1
+      }
+    },
+    {
+      "held_pair": [
+        12,
+        14
+      ],
+      "selected_settings": {
+        "hidden_neurons": 16,
+        "alpha": 0.01,
+        "learning_rate": 0.003,
+        "epochs": 19,
+        "threshold": 0.5
+      },
+      "inner_comparisons": [
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.01,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6016260162601627,
+            "balanced_accuracy": 0.5852212153518124,
+            "macro_f1": 0.5781774916013438,
+            "precision": 0.5921052631578947,
+            "recall": 0.4017857142857143,
+            "confusion_matrix": [
+              [
+                103,
+                31
+              ],
+              [
+                67,
+                45
+              ]
+            ],
+            "false_worn_alarms": 31,
+            "missed_worn_windows": 67,
+            "n_windows": 246,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.5319148936170213,
+                "mean_worn_score": 0.4452775519914123,
+                "correct": true
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9285567251339074,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.76,
+                "mean_worn_score": 0.3506088114185906,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.8823529411764706,
+                "mean_worn_score": 0.6075202940502716,
+                "correct": true
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9919708823622635,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.15789267161050638,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.22036537409818505,
+                "correct": false
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.5333333333333333,
+                "mean_worn_score": 0.5172714472376664,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 6
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 0.1,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6016260162601627,
+            "balanced_accuracy": 0.5852212153518124,
+            "macro_f1": 0.5781774916013438,
+            "precision": 0.5921052631578947,
+            "recall": 0.4017857142857143,
+            "confusion_matrix": [
+              [
+                103,
+                31
+              ],
+              [
+                67,
+                45
+              ]
+            ],
+            "false_worn_alarms": 31,
+            "missed_worn_windows": 67,
+            "n_windows": 246,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.5319148936170213,
+                "mean_worn_score": 0.44673742574920666,
+                "correct": true
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9298371725801964,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.76,
+                "mean_worn_score": 0.3506143046322825,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.8823529411764706,
+                "mean_worn_score": 0.6097441078459509,
+                "correct": true
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9920993330596667,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.15915009935419563,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.22117326674179455,
+                "correct": false
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.5333333333333333,
+                "mean_worn_score": 0.5178051363385138,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 6
+          }
+        },
+        {
+          "settings": {
+            "hidden_neurons": 16,
+            "alpha": 1.0,
+            "learning_rate": 0.003,
+            "epochs": 19,
+            "threshold": 0.5
+          },
+          "metrics": {
+            "threshold": 0.5,
+            "accuracy": 0.6016260162601627,
+            "balanced_accuracy": 0.5852212153518124,
+            "macro_f1": 0.5781774916013438,
+            "precision": 0.5921052631578947,
+            "recall": 0.4017857142857143,
+            "confusion_matrix": [
+              [
+                103,
+                31
+              ],
+              [
+                67,
+                45
+              ]
+            ],
+            "false_worn_alarms": 31,
+            "missed_worn_windows": 67,
+            "n_windows": 246,
+            "experiments": [
+              {
+                "experiment_id": 1,
+                "label": 0,
+                "windows": 47,
+                "window_accuracy": 0.5319148936170213,
+                "mean_worn_score": 0.4505944144574486,
+                "correct": true
+              },
+              {
+                "experiment_id": 2,
+                "label": 0,
+                "windows": 3,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.9231103236020012,
+                "correct": false
+              },
+              {
+                "experiment_id": 3,
+                "label": 0,
+                "windows": 25,
+                "window_accuracy": 0.76,
+                "mean_worn_score": 0.3611617475681623,
+                "correct": true
+              },
+              {
+                "experiment_id": 6,
+                "label": 1,
+                "windows": 34,
+                "window_accuracy": 0.8823529411764706,
+                "mean_worn_score": 0.6087400295802416,
+                "correct": true
+              },
+              {
+                "experiment_id": 8,
+                "label": 1,
+                "windows": 7,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.9918141504269787,
+                "correct": true
+              },
+              {
+                "experiment_id": 11,
+                "label": 0,
+                "windows": 59,
+                "window_accuracy": 1.0,
+                "mean_worn_score": 0.17422799062307698,
+                "correct": true
+              },
+              {
+                "experiment_id": 13,
+                "label": 1,
+                "windows": 56,
+                "window_accuracy": 0.0,
+                "mean_worn_score": 0.2317140617403394,
+                "correct": false
+              },
+              {
+                "experiment_id": 15,
+                "label": 1,
+                "windows": 15,
+                "window_accuracy": 0.5333333333333333,
+                "mean_worn_score": 0.5282671775897334,
+                "correct": true
+              }
+            ],
+            "experiments_correct": 6
+          }
+        }
+      ],
+      "metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.6984126984126984,
+        "balanced_accuracy": 0.6921325575512269,
+        "macro_f1": 0.6921296296296297,
+        "precision": 0.6883116883116883,
+        "recall": 0.7910447761194029,
+        "confusion_matrix": [
+          [
+            35,
+            24
+          ],
+          [
+            14,
+            53
+          ]
+        ],
+        "false_worn_alarms": 24,
+        "missed_worn_windows": 14,
+        "n_windows": 126,
+        "experiments": [
+          {
+            "experiment_id": 12,
+            "label": 0,
+            "windows": 59,
+            "window_accuracy": 0.5932203389830508,
+            "mean_worn_score": 0.4536956845370732,
+            "correct": true
+          },
+          {
+            "experiment_id": 14,
+            "label": 1,
+            "windows": 67,
+            "window_accuracy": 0.7910447761194029,
+            "mean_worn_score": 0.6556195737499259,
+            "correct": true
+          }
+        ],
+        "experiments_correct": 2
+      }
+    }
+  ],
+  "aggregate": {
+    "confusion_matrix": [
+      [
+        138,
+        55
+      ],
+      [
+        62,
+        117
+      ]
+    ],
+    "macro_f1": 0.6844783715012722,
+    "unworn_recall": 0.7150259067357513,
+    "worn_recall": 0.6536312849162011,
+    "balanced_accuracy": 0.6843285958259762,
+    "experiments_correct": 7
+  }
+}
