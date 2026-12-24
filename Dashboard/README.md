@@ -1,83 +1,104 @@
 ﻿# CNC Digital Twin dashboard
 
-A simple report of the trained CNC worn/unworn neural network. The main interface
-focuses on architecture, actual training and validation loss, model comparisons,
-confusion matrices, experiment-level errors, and saved predictions. A separate
-**Prediction simulation** page uses a contained 3D view to illustrate how real
-recorded input windows lead to the ANN output. Performance data is never invented.
+This is a system demonstration of the CNC tool-wear monitoring concept. Its main
+view connects historical CNC data, signal trends, an illustrative 3D machine, and
+a trained ANN worn/unworn estimate. Other pages provide model-evaluation and
+training evidence. No performance data is invented.
 
-The API is our own local Python HTTP service, implemented using the standard
-library. It serves existing model results. It does not call OpenAI, another AI
-provider, or a remote training service. Model training runs separately in NumPy.
+## Start it
 
-## Run locally
-
-From the **SMJE3203-AI-project repository folder**:
+From the repository folder (`SMJE3203-AI-project`):
 
 ```powershell
-# After preparation and training have produced Dataset/cleaned and Results:
-python Program/serve_api.py --port 8000
+python Program\serve_api.py --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. The default page is **System demonstration**.
-Stop the local server with Ctrl+C. The API itself needs only standard Python;
-NumPy is required only if you retrain the ANN. See [API reference](../Program/API.md).
-Do not open index.html directly as a file: the browser needs HTTP to load modules
-and the local model data. The dashboard itself needs no npm packages or build step.
+Open <http://127.0.0.1:8000/>. Leave the PowerShell window running while showing
+the dashboard; press Ctrl+C there to stop the API. If you started in the parent
+`Mini Project` directory, first run `cd .\SMJE3203-AI-project`.
 
-For a static results snapshot, run `python Dashboard/prepare_dashboard.py`
-and then `python -m http.server 8765 --bind 127.0.0.1 --directory Dashboard/dist`.
-The static viewer checks browser inference against the saved predictions and
-clearly marks snapshot mode. External hosting of static files does not host Python.
+The API and dashboard use only Python's standard library and browser features.
+NumPy is needed only to train the model. Open `index.html` through this local
+server; opening it as a file prevents browser modules and API calls from working.
 
-To recreate the data and train the model, see `Program/TRAINING.md`.
+## Present the system
 
-## Views
+1. On **System demonstration**, choose a recorded experiment.
+2. Press **Play**. The 3D illustration and spindle signal charts follow retained
+   readings from that experiment. Controls let you pause, reset, change speed and
+   scrub through the recording.
+3. The 20-reading progress display shows a prepared input window filling. At the
+   end of a complete window, inspect its 36 prepared feature values and the ANN
+   output. The dashboard does not reveal that window's prediction early.
+4. Compare **Predicted condition** with **Recorded experiment condition**. This
+   makes false alarms and missed worn windows visible as well as correct results.
+5. Use **Model evaluation** and **How the ANN works** for metrics, errors, training
+   curves, candidate comparison and architecture. **Window predictions** supports
+   searching and CSV export; **Data and method** explains splits and limitations.
 
-- **Results:** select training, validation or test data. View accuracy, balanced
-  accuracy, macro F1, worn recall, the confusion matrix and explicit false-alarm
-  counts. Compare the ANN with logistic regression and examine each experiment.
-- **Training:** inspect the 36-to-16-to-1 architecture, optimizer settings, actual
-  per-seed loss histories, selected checkpoints, candidate validation comparisons
-  and the ordered input-feature list. The final prediction averages three members.
-- **System demonstration:** choose an experiment and play, pause, reset, change
-  speed or scrub the source timeline. Twenty progress slots show the current
-  prepared window filling. At its end, inspect the actual precomputed feature
-  statistics and the API's prediction from the saved ANN. The 3D pose uses recorded
-  axis positions with illustrative scaling; tool colour follows the prediction.
-  The recorded condition is displayed separately so false alarms remain visible.
-- **Predictions:** filter and search saved window-level predictions and export
-  the current result as CSV, including actual labels and worn probabilities.
-- **Method:** review experiment-separated splits, the training-only scaler,
-  validation-based stopping/selection and limitations of the small dataset.
+The tool colour represents the ANN prediction. It is not a sensor that measures
+physical wear. The displayed probability is uncalibrated. The model's test results
+have many false worn alarms, so the demonstration is a research prototype, not a
+validated alarm or remaining-tool-life estimate.
 
-## Export integrity
+## Architecture and data flow
 
-`dist/inference.js` implements the training-only standardization, ReLU hidden
-layers, sigmoid output and mean of ensemble probabilities. On loading, the
-dashboard recomputes every stored window and checks agreement with the Python
-export to within 1e-7. A mismatch blocks the dashboard instead of displaying
-incorrect results. No labels, experiment IDs or split indicators enter the model.
-When served through the API, the dashboard reads `/api/dashboard`. Only static
-hosting without that route falls back to `data.json`; an unhealthy API is not
-silently replaced by older results. Additional prediction/replay endpoints remain
-available for development. The simulation uses the recorded-reading and prediction
-routes, with the same saved model as the results report.
+```text
+Dataset/ experiment CSVs
+       │
+       ▼
+Program/prepare_clean_dataset.py
+       ├── cleaned readings (removed readings and source gaps retained in audit)
+       └── 20-reading windows with 36 compact sensor-statistic features
+                         │
+                         ▼
+Program/train_ann.py (NumPy, run separately)
+       ├── training-only feature scaler
+       ├── selected 36 → 16 ReLU → 1 sigmoid, three-seed ANN ensemble
+       └── Results/dashboard-data.json (weights, scaler, features, predictions)
+                         │
+                         ▼
+Program/serve_api.py (Python standard library, local only)
+       ├── GET /api/dashboard: saved dashboard results and model export
+       ├── GET /api/experiments/.../readings: historical replay data
+       ├── GET /api/windows: prepared windows and feature vectors
+       └── POST /api/predict: apply saved scaler + ensemble to a completed window
+                         │
+                         ▼
+Dashboard/dist/ browser interface
+       ├── recorded signal charts and source-clock playback
+       ├── 3D machine illustration driven by recorded positions
+       └── prediction result drives tool colour; recorded label stays separate
+```
 
-Simulation clocks use the source README's nominal 100 ms sampling interval.
-Removed-reading gaps retain their original spacing; no readings or feature values
-are interpolated. Completed-window features come from the preparation pipeline
-and are not exposed before that window ends. Resetting or seeking backwards
-removes any later prediction. This is historical prediction replay, not a physics
-simulation of new operating conditions or a connection to a live CNC machine.
+The API loads `Results/dashboard-data.json` at startup and does not train or alter
+the data. For each completed window in the replay, the browser posts the saved
+window ID. The API looks up the prepared feature vector, standardizes it using the
+saved training scaler, evaluates the ANN ensemble and returns the average worn
+probability and thresholded class. Model and browser exports are checked against
+all 505 saved windows when training results are generated/loaded.
 
-`dist/data.json` is a reproducible snapshot, not a live training process. Rerun
-`prepare_dashboard.py` after retraining to refresh it. Browser predictions are
-not calibrated probabilities or safety guarantees. Results should be interpreted
-at experiment level as well as window level. Changing the presentation does not
-retrain the ANN or improve its measured performance. The current high false-alarm
-rate is shown explicitly. The already evaluated test set must not be used for
-further tuning and then described as untouched.
+## Retrain and refresh
+
+From the repository folder, with NumPy installed:
+
+```powershell
+python Program\prepare_clean_dataset.py
+python Program\train_ann.py
+python Program\serve_api.py --port 8000
+```
+
+If the server is already running, stop it with Ctrl+C and start it again after
+training. Training is not triggered from the dashboard. See
+[Program/TRAINING.md](../Program/TRAINING.md) and [Program/API.md](../Program/API.md).
+
+## Historical replay limits
+
+The simulation replays recorded runs; it does not create new machining physics,
+connect to a live CNC, or send machine-control commands. Source time uses the
+README's nominal 100 ms interval. Removed-reading gaps remain visible; no missing
+readings or features are interpolated. Recorded positions are normalized for the
+illustration and do not define validated machine dimensions or kinematics.
 
 ## Verification
 
@@ -85,4 +106,3 @@ further tuning and then described as untouched.
 python -m unittest discover -s Program -p "test_api.py" -v
 node --test Dashboard/test-*.mjs
 ```
-
