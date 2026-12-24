@@ -134,7 +134,51 @@ a live connection to a CNC machine.
 There are only 14 independent completed experiments, including eight training
 runs. Windows from a run are correlated; 505 windows are not 505 independent
 experiments. The spindle-speed cleaning threshold of 40 is a heuristic. This
-first experiment uses one fixed validation split, and grouped cross-validation
-has not yet been performed. Report per-experiment results and acknowledge any
+first experiment uses one fixed validation split to choose the model. The pair
+test below checks that model on more experiments. Report per-experiment results and acknowledge any
 gap between validation and test performance. Stronger evidence requires more
 independent runs or a separately collected external dataset.
+
+## Testing the ANN on five pairs of experiments
+
+```powershell
+python Program/validate_ann.py
+```
+
+One validation split gives one score, which depends on the three experiments in it.
+This script holds out one unworn and one worn experiment at a time, cut with the
+same feed rate and clamp pressure, and trains the selected ANN on the other nine
+development experiments. The pairs are (1, 6), (2, 8), (3, 15), (11, 13) and (12, 14).
+Experiment 9 has no matching partner, so it is only trained on. Experiments 10, 17
+and 18 are never predicted. Results go to `Results/ann-validation.json` and `.csv`.
+The saved model and dashboard data are not changed.
+
+| Model | Macro F1 | Worn recall | Experiments correct |
+| --- | ---: | ---: | ---: |
+| ANN, 19 epochs | 0.676 | 0.642 | 7 of 10 |
+| ANN, 100 epochs | 0.683 | 0.620 | 7 of 10 |
+| ANN, 300 epochs | 0.667 | 0.609 | 7 of 10 |
+| Logistic regression | 0.595 | 0.547 | 5 of 10 |
+
+- The ANN beats logistic regression here, but misses the targets of 0.85 macro F1
+  and 0.90 worn recall.
+- Training for longer makes almost no difference.
+- 19 epochs is the median best epoch of the three saved networks. It was chosen
+  using experiments 9, 11 and 13, so the (11, 13) score may be slightly optimistic.
+
+### Does clamp pressure explain experiment 17?
+
+Experiments 17 and 18 were cut at 2.5 bar. Every other experiment used 3 or 4 bar,
+so the ANN never trained on that pressure. To test whether an unseen pressure causes
+errors, the script scores each pair twice, with the same number of training
+experiments: once without that pair's pressure in training, and once with it.
+
+| Pair's clamp pressure | Average macro F1 | Average worn recall |
+| --- | ---: | ---: |
+| Not in training | 0.488 | 0.305 |
+| In training | 0.461 | 0.378 |
+
+**This does not support clamp pressure as the cause.** Having the pressure in training
+did not raise macro F1. The check is small (four or seven training experiments, and
+only 3 and 4 bar), so it does not rule the cause out either. Report the 2.5 bar
+difference as a limit of the test, not as the reason for the errors.
