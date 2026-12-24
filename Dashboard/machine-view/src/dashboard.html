@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model sheet · ANN tool wear classifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e4e8e2;
+    --paper-2: #d9dfd7;
+    --ink: #1b2430;
+    --ink-soft: #55606d;
+    --rule: rgba(27, 36, 48, 0.22);
+    --ok: #2e7d5b;
+    --bad: #c8362b;
+    --caution: #e0a526;
+    --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+    --body: Barlow, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+  body { padding: 28px 16px 48px; }
+  .sheet { max-width: 1180px; margin: 0 auto; border: 1px solid var(--ink); background: var(--paper); }
+  section { border-top: 1px solid var(--ink); padding: 22px 28px; }
+  section.first { border-top: 0; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; line-height: 1.1; }
+  .desc { font-size: 14px; color: var(--ink-soft); margin: 4px 0 16px; line-height: 1.45; }
+  .muted { color: var(--ink-soft); }
+
+  /* Header */
+  .top { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+  .top h1 { font-family: var(--display); font-weight: 700; font-size: 52px; line-height: .92; margin: 0; }
+  .top p { margin: 12px 0 0; font-size: 16px; max-width: 560px; line-height: 1.45; color: var(--ink-soft); }
+  .nav { display: flex; gap: 18px; font-size: 14px; justify-content: flex-end; margin-bottom: 8px; }
+  .nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  .nav a.current { border-bottom-width: 3px; }
+  .pick { display: flex; gap: 10px; align-items: center; justify-content: flex-end; font-size: 14px; margin-bottom: 10px; }
+  select, input[type=search], button { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 0; padding: 6px 10px; }
+  select { background: var(--paper); }
+  button { cursor: pointer; } button:hover:enabled { background: var(--ink); color: var(--paper); } button:disabled { opacity: .4; cursor: default; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--bad); outline-offset: 2px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--ink); margin-bottom: 24px; }
+  .steps div { padding: 14px 16px; border-left: 1px solid var(--rule); font-size: 14px; line-height: 1.4; } .steps div:first-child { border-left: 0; }
+  .steps b { display: block; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.1; margin-bottom: 4px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; font-size: 14px; } .tools .count { margin-left: auto; color: var(--ink-soft); }
+  .scroll { overflow-x: auto; } .scroll .tbl { min-width: 520px; } .plain { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } .steps div { border-top: 1px solid var(--rule); } .steps div:nth-child(odd) { border-left: 0; } .pick, .nav { justify-content: flex-start; } }
+  .demo-flag { font-size: 13px; border: 1px solid var(--bad); color: var(--bad); padding: 6px 10px; display: inline-block; }
+  a:focus-visible { outline: 2px solid var(--bad); outline-offset: 3px; }
+
+  /* KPIs as dimensioned numerals */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+  .kpi { padding: 22px 24px 24px; border-left: 1px solid var(--rule); }
+  .kpi:first-child { border-left: 0; padding-left: 28px; }
+  .kpi .num { font-family: var(--display); font-weight: 600; font-size: 68px; line-height: .9; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+  .kpi .lbl { font-size: 14px; margin-top: 10px; font-weight: 500; }
+  .kpi .note { font-size: 13px; color: var(--ink-soft); margin-top: 2px; min-height: 34px; line-height: 1.35; }
+  .dim { position: relative; height: 14px; margin-top: 12px; }
+  .dim::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 1px solid var(--ink); }
+  .dim::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+  .dim i { position: absolute; left: 0; top: 4px; height: 5px; background: var(--ink); }
+  .dim b { position: absolute; top: -3px; height: 20px; width: 2px; background: var(--bad); }
+  .dim-legend { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+
+  /* Grids */
+  .cols { display: grid; gap: 40px; grid-template-columns: 5fr 7fr; }
+  .cols.b { grid-template-columns: 7fr 5fr; }
+  .cols.c { grid-template-columns: 7fr 5fr; }
+  @media (max-width: 900px) {
+    .top, .cols, .cols.b, .cols.c { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi:nth-child(3) { border-left: 0; padding-left: 28px; }
+    .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .top h1 { font-size: 40px; }
+    .kpi .num { font-size: 52px; }
+  }
+
+  /* Confusion matrix */
+  .cm { display: grid; grid-template-columns: 90px 1fr 1fr; grid-template-rows: 36px 1fr 1fr; font-size: 14px; }
+  .cm .axis-top { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; color: var(--ink-soft); }
+  .cm .axis-side { display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; color: var(--ink-soft); text-align: right; }
+  .cm .cell { border: 1px solid var(--ink); margin: -1px 0 0 -1px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 110px; padding: 10px; }
+  .cm .cell b { font-family: var(--display); font-weight: 600; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cm .cell span { font-size: 13px; margin-top: 4px; }
+  .cm-foot { font-size: 13px; color: var(--ink-soft); margin-top: 12px; line-height: 1.45; }
+
+  /* Model comparison */
+  .cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .cmp th { text-align: left; font-weight: 500; color: var(--ink-soft); font-size: 13px; padding: 0 0 8px; border-bottom: 1px solid var(--ink); }
+  .cmp th.num, .cmp td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cmp td { padding: 12px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp td.name { width: 34%; font-weight: 500; }
+  .cmp td.name.first { font-weight: 600; }
+  .bar { height: 10px; background: var(--paper-2); position: relative; min-width: 80px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+  .bar.light i { background: var(--ink-soft); }
+  .cmp .bars { width: 30%; }
+  .legend-line { font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+
+  /* Charts */
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart text { font-family: var(--body); font-size: 12px; fill: var(--ink-soft); }
+  .chart-key { display: flex; gap: 18px; font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .chart-key span { display: inline-flex; align-items: center; gap: 8px; }
+  .chart-key i { display: inline-block; width: 22px; border-top: 2px solid var(--ink); }
+  .chart-key i.dash { border-top-style: dashed; border-top-color: var(--bad); }
+
+  /* Features */
+  .feat { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .feat td { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .feat tr:last-child td { border-bottom: 0; }
+  .feat td.n { width: 42%; }
+  .feat td.v { text-align: right; width: 14%; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .feat .bar { height: 8px; min-width: 0; background: transparent; border-left: 1px solid var(--ink); }
+  .feat .bar i { background: var(--ink); }
+
+  /* Recording strips */
+  .recs { display: grid; grid-template-columns: 200px 1fr 120px; gap: 14px 18px; align-items: center; font-size: 15px; }
+  .recs .name { line-height: 1.25; }
+  .recs .name small { display: block; color: var(--ink-soft); font-size: 13px; }
+  .recs .strip { display: flex; gap: 1px; height: 30px; }
+  .recs .strip i { flex: 1; min-width: 1px; }
+  .recs .share { text-align: right; font-variant-numeric: tabular-nums; }
+  .recs .share small { display: block; color: var(--ink-soft); font-size: 12px; }
+  .scale-line { display: grid; grid-template-columns: 200px 1fr 120px; gap: 18px; font-size: 12px; color: var(--ink-soft); margin-top: 10px; }
+  .scale-line .s { height: 6px; background: linear-gradient(90deg, var(--ok), var(--caution) 50%, var(--bad)); }
+  .scale-line .ticks { display: flex; justify-content: space-between; margin-top: 4px; }
+
+  /* Verdicts and alerts */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-soft); padding: 0 8px 8px 0; border-bottom: 1px solid var(--ink); }
+  .tbl td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.r, .tbl th.r { text-align: right; }
+  .miss { color: var(--bad); font-weight: 600; }
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0 10px 14px; border-bottom: 1px solid var(--rule); border-left: 3px solid var(--bad); }
+  .log li:last-child { border-bottom: 0; }
+  .log li b { font-weight: 600; }
+  .log li span { font-size: 13px; color: var(--ink-soft); grid-column: 1; }
+  .log li em { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--bad); grid-row: 1; grid-column: 2; text-align: right; }
+
+  /* Title block */
+  .tb { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--ink); }
+  .tb div { padding: 12px 16px; border-left: 1px solid var(--rule); font-size: 14px; }
+  .tb div:first-child { border-left: 0; }
+  .tb small { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; }
+  .tb strong { font-weight: 600; }
+  @media (max-width: 900px) {
+    .tb { grid-template-columns: 1fr 1fr; }
+    .tb div:nth-child(3) { border-left: 0; }
+    .tb div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .recs, .scale-line { grid-template-columns: 1fr; }
+    .recs .share { text-align: left; }
+    .scale-line > span { display: none; }
+    .cm { grid-template-columns: 70px 1fr 1fr; }
+    .cm .cell b { font-size: 40px; }
+  }
+
+  .nums { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <section class="first top">
+    <div>
+      <h1>Wear classifier, model sheet</h1>
+      <p>A small neural network reads two seconds of motor current and power readings from the mill and decides unworn or worn. <span id="splitNote"></span></p>
+    </div>
+    <div>
+      <nav class="nav">
+        <a href="machine_twin.html">Live demo</a>
+        <a class="current" href="dashboard.html">Model sheet</a>
+      </nav>
+      <div class="pick"><label for="split">Scores from</label><select id="split"><option value="test">Test experiments</option><option value="validation">Validation experiments</option><option value="train">Training experiments</option></select></div>
+      <span class="demo-flag" id="flag" hidden>Not reliable yet: test macro F1 is below target</span>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="num" id="kRecall">—</div>
+      <div class="lbl">Wear recall</div>
+      <div class="note">Share of worn windows the model caught. Missed wear is the costly error.</div>
+      <div class="dim"><i id="bRecall"></i><b style="left:90%" title="Target 0.90"></b></div>
+      <div class="dim-legend">Tick marks the 0.90 target</div>
+    </div>
+    <div class="kpi">
+      <div class="num" id="kPrecision">—</div>
+      <div class="lbl">Wear precision</div>
+      <div class="note">Share of worn alerts that were right.</div>
+      <div class="dim"><i id="bPrecision"></i></div>
+    </div>
+    <div class="kpi">
+      <div class="num" id="kF1">—</div>
+      <div class="lbl">Macro F1</div>
+      <div class="note">Counts both classes equally, so false alarms pull it down.</div>
+      <div class="dim"><i id="bF1"></i><b style="left:85%" title="Target 0.85"></b></div>
+      <div class="dim-legend">Tick marks the 0.85 target</div>
+    </div>
+    <div class="kpi">
+      <div class="num" id="kWindows">—</div>
+      <div class="lbl">Windows scored</div>
+      <div class="note" id="kRecs">—</div>
+      <div class="dim"><i style="width:100%"></i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols">
+      <div>
+        <h2>Where the model gets it wrong</h2>
+        <p class="desc">Each window counted once. Rows are the true state, columns are what the model said.</p>
+        <div class="cm" id="cm"></div>
+        <p class="cm-foot" id="cmFoot"></p>
+      </div>
+      <div>
+        <h2>Against a simpler model</h2>
+        <p class="desc">Same experiments and the same 36 inputs.</p>
+        <table class="cmp" id="cmp"></table>
+        <p class="legend-line" id="cmpNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols b">
+      <div>
+        <h2>Training loss</h2>
+        <p class="desc">Loss per epoch on training and validation data. The model from the best validation epoch is kept. One of three training runs is shown.</p>
+        <svg class="chart" id="curve" viewBox="0 0 640 260" role="img" aria-label="Training and validation loss per epoch"></svg>
+        <div class="chart-key">
+          <span><i></i>Training</span>
+          <span><i class="dash"></i>Validation</span>
+        </div>
+      </div>
+      <div>
+        <h2>What the model looks at</h2>
+        <p class="desc">How much macro F1 drops on the validation experiments when one signal is shuffled. Bigger means the model relies on it more.</p>
+        <table class="feat" id="feat"></table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every window, every held-out experiment</h2>
+    <p class="desc">One column per two-second window. Green means the model saw unworn, red means worn. Validation experiments helped choose the model; test experiments did not.</p>
+    <div class="recs" id="recs"></div>
+    <div class="scale-line">
+      <span></span>
+      <div>
+        <div class="s"></div>
+        <div class="ticks"><span>Unworn</span><span>Unsure</span><span>Worn</span></div>
+      </div>
+      <span></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols c">
+      <div>
+        <h2>Experiment verdicts</h2>
+        <p class="desc">An experiment is called worn when its average score reaches 0.50.</p>
+        <table class="tbl">
+          <thead><tr><th>Experiment</th><th>Truth</th><th class="r">Windows</th><th class="r">Flagged</th><th>Verdict</th></tr></thead>
+          <tbody id="tbl"></tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Biggest mistakes</h2>
+        <p class="desc">Wrong test windows, most confident first.</p>
+        <ul class="log" id="alerts"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the network works</h2>
+    <p class="desc">Three copies of the same small network are trained from different starting points. Their scores are averaged.</p>
+    <div class="steps" id="steps"></div>
+    <h2>Versions we compared</h2>
+    <p class="desc">Average of three training runs, scored on the validation experiments. The best one was kept.</p>
+    <div class="scroll"><table class="tbl" id="versions"></table></div>
+  </section>
+
+  <section>
+    <h2>Every prediction</h2>
+    <p class="desc">All 505 windows, with the model's score and the actual tool condition.</p>
+    <div class="tools">
+      <label for="show">Show</label>
+      <select id="show"><option value="all">All windows</option><option value="wrong">Only mistakes</option><option value="test">Test</option><option value="validation">Validation</option><option value="train">Training</option></select>
+      <label for="find">Experiment</label><input type="search" id="find" placeholder="e.g. 17" size="8">
+      <button id="save">Save as CSV</button>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="scroll"><table class="tbl" id="rows"></table></div>
+    <div class="tools" style="margin:14px 0 0"><button id="prev">Previous</button><button id="next">Next</button></div>
+  </section>
+
+  <section>
+    <div class="cols c">
+      <div>
+        <h2>How the data was divided</h2>
+        <p class="desc">Whole experiments stay together, so no window from a tested experiment was ever trained on.</p>
+        <table class="tbl" id="divided"></table>
+      </div>
+      <div>
+        <h2>Limits to keep in mind</h2>
+        <p class="desc">Why these results should be read with care.</p>
+        <ul class="plain" id="limits"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0">
+    <div class="tb">
+      <div><small>Model</small><strong>ANN, 16 hidden units, 3 runs averaged</strong></div>
+      <div><small>Inputs</small><strong>36 features per window</strong></div>
+      <div><small>Split</small><strong>By experiment</strong></div>
+      <div><small>Threshold</small><strong>0.50</strong></div>
+      <div><small>Training</small><strong>Early stopping, patience 30</strong></div>
+      <div><small>Status</small><strong>Recorded data</strong></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Saved ANN results. build_pages.py fills this in from Results/dashboard-data.json.
+const R = /*RESULTS_JSON*/null;
+const THRESHOLD = R.threshold;
+
+const $ = id => document.getElementById(id);
+const pct = x => (x * 100).toFixed(1) + '%';
+const cond = label => label ? 'Worn' : 'Unworn';
+
+function showScores(split) {
+// ---------- headline numbers ----------
+const k = R.scores[split].ann, others = R.scores[split].baseline;
+$('kRecall').textContent = pct(k.recall);
+$('bRecall').style.width = (k.recall * 100) + '%';
+$('kPrecision').textContent = pct(k.precision);
+$('bPrecision').style.width = (k.precision * 100) + '%';
+$('kF1').textContent = k.macro_f1.toFixed(2);
+$('bF1').style.width = (k.macro_f1 * 100) + '%';
+$('cmpNote').textContent = 'Bars show macro F1. Here the ' + (others.macro_f1 > k.macro_f1 ? 'simpler model' : 'neural network') + ' scores higher.';
+$('kWindows').textContent = k.n_windows.toLocaleString();
+$('kRecs').textContent = `From experiments ${R.scores[split].experiments.join(', ')}.`;
+
+// ---------- confusion matrix ----------
+(function () {
+  const [[tn, fp], [fn, tp]] = k.confusion_matrix;
+  const total = tn + fp + fn + tp;
+  const cell = (n, good, note) => {
+    const a = Math.min(0.42, (n / total) * 1.8);
+    const rgb = good ? '46,125,91' : '200,54,43';
+    return `<div class="cell" style="background:rgba(${rgb},${a.toFixed(3)})"><b>${n}</b><span>${note}</span></div>`;
+  };
+  $('cm').innerHTML =
+    `<div></div><div class="axis-top">Model: unworn</div><div class="axis-top">Model: worn</div>` +
+    `<div class="axis-side">True: unworn</div>${cell(tn, true, 'correct')}${cell(fp, false, 'false alarm')}` +
+    `<div class="axis-side">True: worn</div>${cell(fn, false, 'missed wear')}${cell(tp, true, 'correct')}`;
+  $('cmFoot').textContent = `The model catches ${tp} of ${tp + fn} worn windows, but also calls ${fp} of ${tn + fp} unworn windows worn.`;
+})();
+
+// ---------- model comparison ----------
+$('cmp').innerHTML = `
+  <thead><tr><th>Model</th><th>Macro F1</th><th class="num">Wear recall</th></tr></thead>
+  <tbody>${[{ name: 'Neural network', first: true, ...k }, { name: 'Logistic regression', ...others }].map(m => `
+    <tr>
+      <td class="name ${m.first ? 'first' : ''}">${m.name}</td>
+      <td><div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><i style="width:${m.macro_f1 * 100}%"></i></div><span class="nums" style="min-width:44px;text-align:right">${m.macro_f1.toFixed(2)}</span></div></td>
+      <td class="num">${m.recall.toFixed(2)}</td>
+    </tr>`).join('')}</tbody>`;
+$('splitNote').textContent = { test: 'These scores come from the test experiments, which were not used for training or for choosing the model.',
+  validation: 'These scores come from the validation experiments, which helped choose the model, so they are slightly optimistic.',
+  train: 'These scores come from the experiments the model learned from, so they look better than real use.' }[split];
+}
+$('flag').hidden = R.scores.test.ann.macro_f1 >= 0.85;
+$('split').onchange = e => showScores(e.target.value);
+showScores('test');
+
+// ---------- training curve ----------
+(function () {
+  const { history, best_epoch: stopAt } = R.curve, total = history.length;
+  const W = 640, H = 260, pad = { l: 44, r: 16, t: 18, b: 34 };
+  const x = e => pad.l + (e / (total - 1)) * (W - pad.l - pad.r);
+  const y = v => pad.t + (1 - v) * (H - pad.t - pad.b);
+  const lossT = e => Math.min(1, history[e][0]);
+  const lossV = e => Math.min(1, history[e][1]);
+  const tp = [], vp = [];
+  for (let e = 0; e < total; e++) {
+    tp.push(`${x(e).toFixed(1)},${y(lossT(e)).toFixed(1)}`);
+    vp.push(`${x(e).toFixed(1)},${y(lossV(e)).toFixed(1)}`);
+  }
+  let g = '';
+  [0, .25, .5, .75, 1].forEach(v => {
+    g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(27,36,48,.14)"/>`;
+    g += `<text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`;
+  });
+  [0, .25, .5, .75, 1].map(f => Math.round(f * (total - 1))).forEach(e => g += `<text x="${x(e)}" y="${H - 12}" text-anchor="middle">${e + 1}</text>`);
+  g += `<text x="${W - pad.r}" y="${H - 0}" text-anchor="end">epoch</text>`;
+  // Stop point drawn as a dimension line
+  const sx = x(stopAt - 1);
+  g += `<line x1="${sx}" x2="${sx}" y1="${pad.t}" y2="${H - pad.b}" stroke="#1b2430" stroke-width="1"/>`;
+  g += `<text x="${sx + 8}" y="${pad.t + 12}" style="fill:#1b2430">best at epoch ${stopAt}, kept</text>`;
+  $('curve').innerHTML = g +
+    `<polyline fill="none" stroke="#1b2430" stroke-width="1.8" points="${tp.join(' ')}"/>` +
+    `<polyline fill="none" stroke="#c8362b" stroke-width="1.8" stroke-dasharray="6 4" points="${vp.join(' ')}"/>`;
+})();
+
+// ---------- feature table ----------
+const maxF = Math.max(.001, ...R.importance.map(f => f[1]));
+$('feat').innerHTML = `<tbody>${R.importance.map(([n, v]) => `
+  <tr><td class="n">${n}</td><td><div class="bar"><i style="width:${Math.max(0, v / maxF) * 100}%"></i></div></td><td class="v">${v > 0 ? '+' : ''}${v.toFixed(3)}</td></tr>`).join('')}</tbody>`;
+
+// ---------- recordings ----------
+function probColor(p) {
+  // green (normal) to amber (unsure) to red (wear), kept muted for the paper background
+  const ok = [46, 125, 91], mid = [224, 165, 38], bad = [200, 54, 43];
+  const [a, b, t] = p < .5 ? [ok, mid, p / .5] : [mid, bad, (p - .5) / .5];
+  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+const recWindows = R.experiments.filter(e => e.split !== 'train').map(e => {
+  const probs = e.windows.map(w => w[1]);
+  return { id: `Experiment ${e.id}`, truth: cond(e.label), split: e.split, windows: probs.length, probs, starts: e.windows.map(w => w[0]),
+    share: probs.filter(p => p >= THRESHOLD).length / probs.length,
+    verdict: probs.reduce((a, b) => a + b, 0) / probs.length >= THRESHOLD ? 'Worn' : 'Unworn' };
+});
+$('recs').innerHTML = recWindows.map(r => `
+  <div class="name">${r.id}<small>${r.truth} · ${r.split}</small></div>
+  <div class="strip">${r.probs.map(p => `<i style="background:${probColor(p)}" title="P(wear) ${p.toFixed(2)}"></i>`).join('')}</div>
+  <div class="share">${(r.share * 100).toFixed(0)}%<small>flagged</small></div>`).join('');
+
+// ---------- verdicts ----------
+$('tbl').innerHTML = recWindows.map(r => {
+  const miss = r.verdict !== r.truth;
+  return `<tr>
+    <td>${r.id} <small class="muted">${r.split}</small></td>
+    <td>${r.truth}</td>
+    <td class="r">${r.windows}</td>
+    <td class="r">${(r.share * 100).toFixed(0)}%</td>
+    <td>${r.verdict}${miss ? ' <span class="miss">· wrong</span>' : ''}</td>
+  </tr>`;
+}).join('');
+
+// ---------- alerts ----------
+const alerts = [];
+recWindows.filter(r => r.split === 'test').forEach(r => r.probs.forEach((p, i) => { if ((p >= THRESHOLD ? 'Worn' : 'Unworn') !== r.truth) alerts.push({ ...r, t: r.starts[i], p }); }));
+alerts.sort((a, b) => Math.abs(b.p - .5) - Math.abs(a.p - .5));
+$('alerts').innerHTML = alerts.slice(0, 5).map(a => `
+  <li><b>${a.id}, at ${(a.t / 10).toFixed(1)} s</b><em>${a.p.toFixed(2)}</em><span>Tool was ${a.truth.toLowerCase()}. The model said ${a.p >= THRESHOLD ? 'worn' : 'unworn'}.</span></li>`).join('');
+
+// ---------- network and versions ----------
+$('steps').innerHTML = [['20 readings', 'Two seconds of cutting'], [`${R.inputs} inputs`, 'Average, spread, RMS and range of nine current and power signals'],
+  ['Scaling', 'Uses the training experiments only'], [`${R.hidden} hidden units`, 'ReLU, trained with Adam'], ['One score', 'Worn when the score reaches 0.50']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('');
+$('versions').innerHTML = `<thead><tr><th>Version</th><th class="r">Inputs</th><th class="r">Hidden units</th><th class="r">Macro F1</th><th class="r">Varies by</th></tr></thead><tbody>${R.versions.map(v =>
+  `<tr><td>${v.name}${v.chosen ? ' <strong>· chosen</strong>' : ''}</td><td class="r">${v.inputs}</td><td class="r">${v.hidden}</td><td class="r">${v.f1.toFixed(3)}</td><td class="r">±${v.sd.toFixed(3)}</td></tr>`).join('')}</tbody>`;
+
+// ---------- every prediction ----------
+const ALL = R.experiments.flatMap(e => e.windows.map(([start, score, , stage]) => ({ id: e.id, split: e.split, time: (start / 10).toFixed(1), stage, truth: cond(e.label), score, said: cond(score >= THRESHOLD) })));
+const PAGE = 12;
+let page = 0;
+const picked = () => ALL.filter(w => ({ all: true, wrong: w.said !== w.truth })[$('show').value] ?? w.split === $('show').value).filter(w => { const q = $('find').value.replace(/\D/g, ''); return !q || String(w.id) === q; });
+function showRows() {
+  const list = picked(), pages = Math.max(1, Math.ceil(list.length / PAGE));
+  page = Math.min(page, pages - 1);
+  $('rows').innerHTML = `<thead><tr><th>Experiment</th><th class="r">Time</th><th>Stage</th><th>Actual</th><th>Model said</th><th class="r">Score</th></tr></thead><tbody>${list.slice(page * PAGE, (page + 1) * PAGE).map(w =>
+    `<tr><td>${w.id} <small class="muted">${w.split}</small></td><td class="r">${w.time} s</td><td>${w.stage}</td><td>${w.truth}</td><td>${w.said}${w.said !== w.truth ? ' <span class="miss">· wrong</span>' : ''}</td><td class="r">${w.score.toFixed(3)}</td></tr>`).join('') || '<tr><td colspan="6">No windows match.</td></tr>'}</tbody>`;
+  $('count').textContent = `${list.length} windows, page ${page + 1} of ${pages}`;
+  $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1;
+}
+$('show').onchange = $('find').oninput = () => { page = 0; showRows(); };
+$('prev').onclick = () => { page--; showRows(); };
+$('next').onclick = () => { page++; showRows(); };
+$('save').onclick = () => {
+  const text = ['experiment,split,time_s,stage,actual,predicted,worn_score', ...picked().map(w => [w.id, w.split, w.time, w.stage, w.truth, w.said, w.score].join(','))].join('\r\n');
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: 'predictions.csv' });
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+showRows();
+
+// ---------- data and limits ----------
+$('divided').innerHTML = `<thead><tr><th>Used for</th><th>Experiments</th><th class="r">Windows</th></tr></thead><tbody>${[['train', 'Training'], ['validation', 'Choosing the model'], ['test', 'Final test']].map(([key, name]) =>
+  `<tr><td>${name}</td><td>${R.scores[key].experiments.join(', ')}</td><td class="r">${R.scores[key].ann.n_windows}</td></tr>`).join('')}</tbody>`;
+$('limits').innerHTML = R.limits.map(t => `<li>${t}</li>`).join('');
+</script>
+</body>
+</html>

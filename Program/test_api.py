@@ -152,7 +152,7 @@ class APITests(unittest.TestCase):
             self.assertEqual(self.request("GET", path)[0], 404, path)
         status, html, _ = self.request("GET", "/")
         self.assertEqual(status, 200)
-        self.assertIn(b"CNC WearLab", html)
+        self.assertIn(b"CNC Digital Twin", html)
         self.assertEqual(self.request("GET", "/api/not-a-route")[0], 404)
 
 
