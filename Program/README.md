@@ -1,10 +1,10 @@
 # CNC tool wear dataset preparation
 
-Use `Dataset/cleaned/window_features.csv` for the new window-based worn/unworn
+Use `Dataset/cleaned_10/window_features.csv` for the new window-based worn/unworn
 classification experiment. `prepare_clean_dataset.py` creates it from the original
 University of Michigan SMART Lab files in `Dataset`. Raw data and the original
-`Dataset/README.txt` are preserved. The older `prepare_features_csv.py` script is kept
-as the three-signal baseline.
+`Dataset/README.txt` are preserved. The original CNN reconstructs the nine raw signals
+from the source intervals recorded in these prepared windows.
 
 ## Run
 
@@ -12,7 +12,7 @@ Python 3.10 or newer is required. No third-party packages are needed.
 From the repository folder:
 
 ```powershell
-python Program/prepare_clean_dataset.py
+python Program/prepare_clean_dataset.py --window-samples 10 --output Dataset/cleaned_10
 python -m unittest discover -s Program -p "test_clean_dataset.py" -v
 ```
 
@@ -168,32 +168,20 @@ Files are written under `Dataset/cleaned/` by default:
 - `feature_manifest.json`: feature lists, label mapping, configuration, counts
   and SHA-256 hashes of source CSV files for reproducibility.
 
-## Training and evaluation
+## CNN training and evaluation
 
-Load the explicitly listed `recommended_sensor_features` from the manifest as X,
-and `tool_worn` as y. Do not automatically use every numeric CSV column. First
-compare this sensor-only model with the earlier three-signal baseline; then
-evaluate the optional context columns. Operating conditions can confound wear
-prediction, so check performance by feed rate and clamp pressure too.
+The current CNN uses the nine original raw signals reconstructed from each saved
+one-second window's `start_sample` and `end_sample`. The statistical feature table
+provides window boundaries, stages and labels; its 36 summaries are not the CNN
+input. Raw source alignment is checked against saved feature means.
 
-Fit scaling, categorical encoding and any feature selection on training data
-only, preferably inside a model pipeline. Tune against validation and keep the
-test set for final evaluation. If cross-validating training data, group by
-`experiment_id` so readings/windows from the same run never appear on both sides.
-Do not randomly divide windows across training and testing.
+See [the project README](../README.md) for training and saved-score evaluation
+commands. Fit per-channel scaling on training samples only. Keep complete
+experiments together and use inner development folds to select epoch counts.
+The current scripts do not load or evaluate test features or test recordings.
 
-Report balanced accuracy, worn-class precision/recall, macro F1, confusion matrix
-and results per held-out experiment. Avoid letting longer runs dominate the
-interpretation: report experiment-level results as well as window-level metrics.
-
-This preparation adds temporal summaries and broader sensor coverage. It has not
-been shown to improve accuracy yet. There are only 14 independent completed runs,
-including just 8 for training. Windows from a run remain correlated and do not
-create additional independent experiments. With this sample size, 116 inputs may
-still be excessive; start with simple regularized models or a compact feature
-subset and compare using grouped validation. New independent experiments would
-provide stronger evidence than simply adding more columns or overlapping windows.
-
-Evaluation references:
-[grouped cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html)
-and [avoiding data leakage](https://scikit-learn.org/stable/common_pitfalls.html).
+Report both recalls, macro F1, balanced accuracy, confusion matrices and coverage
+for monitoring updates. Report per-experiment results as well: windows within a
+run are correlated, and more windows do not create more independent experiments.
+Repeated development comparisons remain exploratory. New independent matched
+operating-condition runs provide stronger confirmation.

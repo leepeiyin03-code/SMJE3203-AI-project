@@ -1,0 +1,219 @@
+{
+  "settings": {
+    "update_seconds": 5.0,
+    "lookback_seconds": 5.0,
+    "sample_interval_seconds": 0.1,
+    "threshold": 0.5
+  },
+  "coverage": {
+    "scheduled_updates": 339,
+    "active_updates": 262,
+    "matched_scored_updates": 240,
+    "active_abstentions": 22,
+    "active_coverage": 0.916030534351145
+  },
+  "metrics": {
+    "confusion_matrix": [
+      [
+        82,
+        37
+      ],
+      [
+        21,
+        100
+      ]
+    ],
+    "windows": 240,
+    "accuracy": 0.7583333333333333,
+    "unworn_recall": 0.6890756302521008,
+    "worn_recall": 0.8264462809917356,
+    "balanced_accuracy": 0.7577609556219183,
+    "macro_f1": 0.7569662685941756
+  },
+  "per_experiment": {
+    "1": {
+      "confusion_matrix": [
+        [
+          5,
+          16
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "windows": 21,
+      "accuracy": 0.23809523809523808,
+      "unworn_recall": 0.23809523809523808,
+      "worn_recall": null,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "2": {
+      "confusion_matrix": [
+        [
+          7,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "windows": 9,
+      "accuracy": 0.7777777777777778,
+      "unworn_recall": 0.7777777777777778,
+      "worn_recall": null,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "3": {
+      "confusion_matrix": [
+        [
+          24,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "windows": 24,
+      "accuracy": 1.0,
+      "unworn_recall": 1.0,
+      "worn_recall": null,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "6": {
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          22
+        ]
+      ],
+      "windows": 22,
+      "accuracy": 1.0,
+      "unworn_recall": null,
+      "worn_recall": 1.0,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "8": {
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          11
+        ]
+      ],
+      "windows": 11,
+      "accuracy": 1.0,
+      "unworn_recall": null,
+      "worn_recall": 1.0,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "11": {
+      "confusion_matrix": [
+        [
+          28,
+          5
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "windows": 33,
+      "accuracy": 0.8484848484848485,
+      "unworn_recall": 0.8484848484848485,
+      "worn_recall": null,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "12": {
+      "confusion_matrix": [
+        [
+          18,
+          14
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "windows": 32,
+      "accuracy": 0.5625,
+      "unworn_recall": 0.5625,
+      "worn_recall": null,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "13": {
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          17,
+          16
+        ]
+      ],
+      "windows": 33,
+      "accuracy": 0.48484848484848486,
+      "unworn_recall": null,
+      "worn_recall": 0.48484848484848486,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "14": {
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          38
+        ]
+      ],
+      "windows": 39,
+      "accuracy": 0.9743589743589743,
+      "unworn_recall": null,
+      "worn_recall": 0.9743589743589743,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    },
+    "15": {
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          13
+        ]
+      ],
+      "windows": 16,
+      "accuracy": 0.8125,
+      "unworn_recall": null,
+      "worn_recall": 0.8125,
+      "balanced_accuracy": null,
+      "macro_f1": null
+    }
+  },
+  "notes": [
+    "Original unweighted nine-signal CNN. Saved five-second development updates, not final test metrics.",
+    "Reference weights and predictions were copied without fitting or changing their values."
+  ]
+}
