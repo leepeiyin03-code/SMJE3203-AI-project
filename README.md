@@ -10,6 +10,7 @@ This project now focuses on the original, unweighted nine-signal CNN. Discarded 
 - `Program/train_temporal_cnn.py`: original CNN and optional single-validation-split training.
 - `Program/compare_cnn.py`: original CNN grouped development training with inner-fold epoch selection.
 - `Program/evaluate_cnn_updates.py`: saved grouped scores to five-second monitoring updates; no training.
+- `Dashboard/machine-view/`: live demo and model sheet for the saved CNN. Open `machine_twin.html`; no server needed.
 - `Results/original_cnn/reference/`: preserved original grouped models, scalers, predictions and monitoring results.
 
 ## Current architecture

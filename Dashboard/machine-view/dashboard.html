@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model sheet · CNN tool wear classifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e4e8e2;
+    --paper-2: #d9dfd7;
+    --ink: #1b2430;
+    --ink-soft: #55606d;
+    --rule: rgba(27, 36, 48, 0.22);
+    --ok: #2e7d5b;
+    --bad: #c8362b;
+    --caution: #e0a526;
+    --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+    --body: Barlow, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+  body { padding: 28px 16px 48px; }
+  .sheet { max-width: 1180px; margin: 0 auto; border: 1px solid var(--ink); background: var(--paper); }
+  section { border-top: 1px solid var(--ink); padding: 22px 28px; }
+  section.first { border-top: 0; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; line-height: 1.1; }
+  .desc { font-size: 14px; color: var(--ink-soft); margin: 4px 0 16px; line-height: 1.45; }
+  .muted { color: var(--ink-soft); }
+
+  /* Header */
+  .top { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+  .top h1 { font-family: var(--display); font-weight: 700; font-size: 52px; line-height: .92; margin: 0; }
+  .top p { margin: 12px 0 0; font-size: 16px; max-width: 560px; line-height: 1.45; color: var(--ink-soft); }
+  .nav { display: flex; gap: 18px; font-size: 14px; justify-content: flex-end; margin-bottom: 8px; }
+  .nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  .nav a.current { border-bottom-width: 3px; }
+  .pick { display: flex; gap: 10px; align-items: center; justify-content: flex-end; font-size: 14px; margin-bottom: 10px; }
+  select, input[type=search], button { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 0; padding: 6px 10px; }
+  select { background: var(--paper); }
+  button { cursor: pointer; } button:hover:enabled { background: var(--ink); color: var(--paper); } button:disabled { opacity: .4; cursor: default; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--bad); outline-offset: 2px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--ink); margin-bottom: 24px; }
+  .steps div { padding: 14px 16px; border-left: 1px solid var(--rule); font-size: 14px; line-height: 1.4; } .steps div:first-child { border-left: 0; }
+  .steps b { display: block; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.1; margin-bottom: 4px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; font-size: 14px; } .tools .count { margin-left: auto; color: var(--ink-soft); }
+  .scroll { overflow-x: auto; } .scroll .tbl { min-width: 520px; } .scroll .cmp { min-width: 440px; } .cmp th.num, .cmp td.num { padding-left: 16px; } .plain { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } .steps div { border-top: 1px solid var(--rule); } .steps div:nth-child(odd) { border-left: 0; } .pick, .nav { justify-content: flex-start; } }
+  .demo-flag { font-size: 13px; border: 1px solid var(--bad); color: var(--bad); padding: 6px 10px; display: inline-block; }
+  a:focus-visible { outline: 2px solid var(--bad); outline-offset: 3px; }
+
+  /* KPIs as dimensioned numerals */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+  .kpi { padding: 22px 24px 24px; border-left: 1px solid var(--rule); }
+  .kpi:first-child { border-left: 0; padding-left: 28px; }
+  .kpi .num { font-family: var(--display); font-weight: 600; font-size: 68px; line-height: .9; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+  .kpi .lbl { font-size: 14px; margin-top: 10px; font-weight: 500; }
+  .kpi .note { font-size: 13px; color: var(--ink-soft); margin-top: 2px; min-height: 34px; line-height: 1.35; }
+  .dim { position: relative; height: 14px; margin-top: 12px; }
+  .dim::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 1px solid var(--ink); }
+  .dim::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+  .dim i { position: absolute; left: 0; top: 4px; height: 5px; background: var(--ink); }
+  .dim b { position: absolute; top: -3px; height: 20px; width: 2px; background: var(--bad); }
+  .dim-legend { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+
+  /* Grids */
+  .cols { display: grid; gap: 40px; grid-template-columns: 5fr 7fr; }
+  .cols.b { grid-template-columns: 7fr 5fr; }
+  .cols.c { grid-template-columns: 7fr 5fr; }
+  @media (max-width: 900px) {
+    .top, .cols, .cols.b, .cols.c { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi:nth-child(3) { border-left: 0; padding-left: 28px; }
+    .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .top h1 { font-size: 40px; }
+    .kpi .num { font-size: 52px; }
+  }
+
+  .cols > * { min-width: 0; }
+
+  /* Confusion matrix */
+  .cm { display: grid; grid-template-columns: 90px 1fr 1fr; grid-template-rows: 36px 1fr 1fr; font-size: 14px; }
+  .cm .axis-top { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; color: var(--ink-soft); }
+  .cm .axis-side { display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; color: var(--ink-soft); text-align: right; }
+  .cm .cell { border: 1px solid var(--ink); margin: -1px 0 0 -1px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 110px; padding: 10px; }
+  .cm .cell b { font-family: var(--display); font-weight: 600; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cm .cell span { font-size: 13px; margin-top: 4px; }
+  .cm-foot { font-size: 13px; color: var(--ink-soft); margin-top: 12px; line-height: 1.45; }
+
+  /* Model comparison */
+  .cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .cmp th { text-align: left; font-weight: 500; color: var(--ink-soft); font-size: 13px; padding: 0 0 8px; border-bottom: 1px solid var(--ink); }
+  .cmp th.num, .cmp td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cmp td { padding: 12px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp td.name { width: 34%; font-weight: 500; }
+  .cmp td.name.first { font-weight: 600; }
+  .bar { height: 10px; background: var(--paper-2); position: relative; min-width: 80px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+  .bar.light i { background: var(--ink-soft); }
+  .cmp .bars { width: 30%; }
+  .legend-line { font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+
+  /* Charts */
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart text { font-family: var(--body); font-size: 12px; fill: var(--ink-soft); }
+  .chart-key { display: flex; gap: 18px; font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .chart-key span { display: inline-flex; align-items: center; gap: 8px; }
+  .chart-key i { display: inline-block; width: 22px; border-top: 2px solid var(--ink); }
+  .chart-key i.dash { border-top-style: dashed; border-top-color: var(--bad); }
+
+  /* Features */
+  .feat { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .feat td { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .feat tr:last-child td { border-bottom: 0; }
+  .feat td.n { width: 42%; }
+  .feat td.v { text-align: right; width: 14%; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .feat .bar { height: 8px; min-width: 0; background: transparent; border-left: 1px solid var(--ink); }
+  .feat .bar i { background: var(--ink); }
+
+  /* Recording strips */
+  .recs { display: grid; grid-template-columns: 200px 1fr 120px; gap: 14px 18px; align-items: center; font-size: 15px; }
+  .recs .name { line-height: 1.25; }
+  .recs .name small { display: block; color: var(--ink-soft); font-size: 13px; }
+  .recs .strip { display: flex; gap: 1px; height: 30px; }
+  .recs .strip i { flex: 1; min-width: 1px; } .recs .strip i.none { background: repeating-linear-gradient(45deg, var(--rule) 0 2px, transparent 2px 5px); }
+  .recs .share { text-align: right; font-variant-numeric: tabular-nums; }
+  .recs .share small { display: block; color: var(--ink-soft); font-size: 12px; }
+  .scale-line { display: grid; grid-template-columns: 200px 1fr 120px; gap: 18px; font-size: 12px; color: var(--ink-soft); margin-top: 10px; }
+  .scale-line .s { height: 6px; background: linear-gradient(90deg, var(--ok), var(--caution) 50%, var(--bad)); }
+  .scale-line .ticks { display: flex; justify-content: space-between; margin-top: 4px; }
+
+  /* Verdicts and alerts */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-soft); padding: 0 8px 8px 0; border-bottom: 1px solid var(--ink); }
+  .tbl td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.r, .tbl th.r { text-align: right; }
+  .tbl .r + :not(.r) { padding-left: 28px; }
+  .miss { color: var(--bad); font-weight: 600; }
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0 10px 14px; border-bottom: 1px solid var(--rule); border-left: 3px solid var(--bad); }
+  .log li:last-child { border-bottom: 0; }
+  .log li b { font-weight: 600; }
+  .log li span { font-size: 13px; color: var(--ink-soft); grid-column: 1; }
+  .log li em { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--bad); grid-row: 1; grid-column: 2; text-align: right; }
+
+  /* Title block */
+  .tb { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--ink); }
+  .tb div { padding: 12px 16px; border-left: 1px solid var(--rule); font-size: 14px; }
+  .tb div:first-child { border-left: 0; }
+  .tb small { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; }
+  .tb strong { font-weight: 600; }
+  @media (max-width: 900px) {
+    .tb { grid-template-columns: 1fr 1fr; }
+    .tb div:nth-child(3) { border-left: 0; }
+    .tb div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .recs, .scale-line { grid-template-columns: 1fr; }
+    .recs .share { text-align: left; }
+    .scale-line > span { display: none; }
+    .cm { grid-template-columns: 70px 1fr 1fr; }
+    .cm .cell b { font-size: 40px; }
+  }
+
+  .nums { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <section class="first top">
+    <div>
+      <h1>Wear classifier, model sheet</h1>
+      <p>A small neural network (CNN) reads one second of motor current and power at a time. Every five seconds its scores are averaged into one answer: unworn or worn.</p>
+    </div>
+    <div>
+      <nav class="nav">
+        <a href="machine_twin.html">Live demo</a>
+        <a class="current" href="dashboard.html">Model sheet</a>
+      </nav>
+      <div class="pick"><label for="level">Scores for</label><select id="level"><option value="updates">Five-second answers</option><option value="windows">One-second windows</option></select></div>
+      <span class="demo-flag" id="flag" hidden>Below our target of 0.85 macro F1</span>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="num" id="kWorn"></div>
+      <div class="lbl">Worn found</div>
+      <div class="note">Share of worn cases the model caught (wear recall).</div>
+      <div class="dim"><i id="bWorn"></i><b style="left:90%" title="Target 90%"></b></div>
+      <div class="dim-legend">Tick marks the 90% target</div>
+    </div>
+    <div class="kpi">
+      <div class="num" id="kUnworn"></div>
+      <div class="lbl">Unworn found</div>
+      <div class="note">Share of unworn cases it got right. The rest are false alarms.</div>
+      <div class="dim"><i id="bUnworn"></i></div>
+    </div>
+    <div class="kpi">
+      <div class="num" id="kF1"></div>
+      <div class="lbl">Macro F1</div>
+      <div class="note">Counts both classes equally.</div>
+      <div class="dim"><i id="bF1"></i><b style="left:85%" title="Target 0.85"></b></div>
+      <div class="dim-legend">Tick marks the 0.85 target</div>
+    </div>
+    <div class="kpi">
+      <div class="num" id="kCount"></div>
+      <div class="lbl" id="kUnit"></div>
+      <div class="note" id="kNote"></div>
+      <div class="dim"><i style="width:100%"></i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols">
+      <div>
+        <h2>Where the model gets it wrong</h2>
+        <p class="desc">Rows are the true state, columns are what the model said.</p>
+        <div class="cm" id="cm"></div>
+        <p class="cm-foot" id="cmFoot"></p>
+      </div>
+      <div>
+        <h2>Against our earlier networks</h2>
+        <p class="desc">All three were tested the same way on the same 849 one-second windows. An ANN gets summary numbers; the CNN gets the readings in order.</p>
+        <div class="scroll"><table class="cmp" id="cmp"></table></div>
+        <p class="legend-line" id="cmpNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every recording</h2>
+    <p class="desc">Green means the model leaned to unworn, red to worn. Each recording was scored by a model that never trained on it.</p>
+    <div class="recs" id="recs"></div>
+    <div class="scale-line">
+      <span></span>
+      <div>
+        <div class="s"></div>
+        <div class="ticks"><span>Unworn</span><span>Unsure</span><span>Worn</span></div>
+      </div>
+      <span></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="cols c">
+      <div>
+        <h2>Whole-recording results</h2>
+        <p class="desc" id="runNote"></p>
+        <div class="scroll"><table class="tbl" id="tbl"></table></div>
+      </div>
+      <div>
+        <h2>Biggest mistakes</h2>
+        <p class="desc">Wrong answers, most confident first.</p>
+        <ul class="log" id="alerts"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the network works</h2>
+    <p class="desc">Three copies are trained from different starting points and their scores are averaged.</p>
+    <div class="steps" id="steps"></div>
+    <div class="cols b">
+      <div>
+        <h2>Five rounds of testing</h2>
+        <p class="desc">Each round leaves out one unworn and one worn recording cut the same way, and trains on nine others. Scores are for one-second windows.</p>
+        <div class="scroll"><table class="tbl" id="folds"></table></div>
+      </div>
+      <div>
+        <h2>What the model looks at</h2>
+        <p class="desc">How much macro F1 drops when one signal is swapped between windows. Bigger means the model relies on it more.</p>
+        <table class="feat" id="feat"></table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every prediction</h2>
+    <p class="desc" id="rowsNote"></p>
+    <div class="tools">
+      <label for="show">Show</label>
+      <select id="show"><option value="all">All</option><option value="wrong">Only mistakes</option><option value="unworn">Unworn tools</option><option value="worn">Worn tools</option></select>
+      <label for="find">Experiment</label><input type="search" id="find" placeholder="e.g. 14" size="8">
+      <button id="save">Save as CSV</button>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="scroll"><table class="tbl" id="rows"></table></div>
+    <div class="tools" style="margin:14px 0 0"><button id="prev">Previous</button><button id="next">Next</button></div>
+  </section>
+
+  <section>
+    <div class="cols c">
+      <div>
+        <h2>How the data was used</h2>
+        <p class="desc">Whole recordings stay together, so a model is never tested on a recording it trained on.</p>
+        <div class="scroll"><table class="tbl" id="divided"></table></div>
+      </div>
+      <div>
+        <h2>Limits to keep in mind</h2>
+        <p class="desc">Why these results should be read with care.</p>
+        <ul class="plain" id="limits"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0">
+    <div class="tb">
+      <div><small>Model</small><strong>CNN, 4 filters, 3 copies averaged</strong></div>
+      <div><small>Inputs</small><strong>10 readings of 9 signals</strong></div>
+      <div><small>Tested by</small><strong>Left-out recordings</strong></div>
+      <div><small>Threshold</small><strong>0.50</strong></div>
+      <div><small>Answers</small><strong>Every 5 seconds</strong></div>
+      <div><small>Status</small><strong>Recorded data</strong></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Saved CNN results. build_pages.py fills this in from Results/original_cnn/reference.
+const R = {"threshold":0.5,"scores":{"updates":{"confusion_matrix":[[82,37],[21,100]],"count":240,"unworn_recall":0.6890756302521008,"worn_recall":0.8264462809917356,"macro_f1":0.7569662685941756},"windows":{"confusion_matrix":[[258,170],[107,314]],"count":849,"unworn_recall":0.602803738317757,"worn_recall":0.7458432304038005,"macro_f1":0.6723081103300286}},"coverage":{"scheduled_updates":339,"active_updates":262,"matched_scored_updates":240,"active_abstentions":22,"active_coverage":0.916030534351145},"models":[{"name":"CNN, used here","macro_f1":0.6723081103300286,"unworn_recall":0.602803738317757,"worn_recall":0.7458432304038005},{"name":"ANN with cutting stage","macro_f1":0.648741031166004,"unworn_recall":0.616822429906542,"worn_recall":0.6817102137767221},{"name":"ANN","macro_f1":0.6207255352445643,"unworn_recall":0.6121495327102804,"worn_recall":0.6294536817102138}],"two_seconds":{"temporal_cnn":0.6799201752673478,"statistical_ann":0.7046651371135146},"folds":[{"pair":[1,6],"epochs":300,"trained_on":9,"confusion_matrix":[[29,67],[0,78]],"count":174,"unworn_recall":0.3020833333333333,"worn_recall":1.0,"macro_f1":0.5817757847533632},{"pair":[2,8],"epochs":40,"trained_on":9,"confusion_matrix":[[10,2],[0,21]],"count":33,"unworn_recall":0.8333333333333334,"worn_recall":1.0,"macro_f1":0.9318181818181819},{"pair":[3,15],"epochs":100,"trained_on":9,"confusion_matrix":[[66,0],[16,33]],"count":115,"unworn_recall":1.0,"worn_recall":0.673469387755102,"macro_f1":0.8483849703361899},{"pair":[11,13],"epochs":100,"trained_on":9,"confusion_matrix":[[88,39],[63,62]],"count":252,"unworn_recall":0.6929133858267716,"worn_recall":0.496,"macro_f1":0.5908830457757688},{"pair":[12,14],"epochs":100,"trained_on":9,"confusion_matrix":[[65,62],[28,120]],"count":275,"unworn_recall":0.5118110236220472,"worn_recall":0.8108108108108109,"macro_f1":0.6590909090909092}],"importance":[["Spindle, output power",0.0833],["X motor, output current",0.0498],["Y motor, output current",0.0447],["Y motor, output power",0.0034],["Y motor, current feedback",0.002],["X motor, current feedback",0.0017],["X motor, output power",0.0012],["Spindle, current feedback",-0.0013],["Spindle, output current",-0.0114]],"all_windows":{"1":96,"2":12,"3":66,"6":78,"8":21,"9":34,"10":36,"11":127,"12":127,"13":125,"14":148,"15":49,"17":111,"18":138},"runs":[{"id":1,"label":0,"feedrate":6.0,"pressure":4.0,"windows":[[34,0.41283,"Layer 1 Up"],[44,0.424954,"Layer 1 Up"],[54,0.433438,"Layer 1 Up"],[64,0.592178,"Layer 1 Up"],[74,0.998983,"Layer 1 Up"],[84,0.999553,"Layer 1 Up"],[94,0.998035,"Layer 1 Up"],[104,0.999602,"Layer 1 Up"],[114,0.999855,"Layer 1 Up"],[124,0.99979,"Layer 1 Up"],[134,0.980453,"Layer 1 Up"],[144,0.998133,"Layer 1 Up"],[154,0.99969,"Layer 1 Up"],[164,0.99882,"Layer 1 Up"],[174,0.999408,"Layer 1 Up"],[184,0.999484,"Layer 1 Up"],[203,0.333542,"Layer 1 Down"],[213,0.987482,"Layer 1 Down"],[223,0.751043,"Layer 1 Down"],[233,0.190827,"Layer 1 Down"],[243,0.972617,"Layer 1 Down"],[253,0.662844,"Layer 1 Down"],[263,0.96351,"Layer 1 Down"],[273,0.960027,"Layer 1 Down"],[283,0.83172,"Layer 1 Down"],[293,0.230521,"Layer 1 Down"],[303,0.167679,"Layer 1 Down"],[313,0.264096,"Layer 1 Down"],[323,0.05357,"Layer 1 Down"],[333,0.076215,"Layer 1 Down"],[363,0.007519,"Layer 2 Up"],[373,0.061808,"Layer 2 Up"],[383,0.009409,"Layer 2 Up"],[393,0.014247,"Layer 2 Up"],[403,0.239084,"Layer 2 Up"],[413,0.741424,"Layer 2 Up"],[423,0.459743,"Layer 2 Up"],[433,0.925025,"Layer 2 Up"],[443,0.232319,"Layer 2 Up"],[453,0.543068,"Layer 2 Up"],[463,0.963244,"Layer 2 Up"],[473,0.954382,"Layer 2 Up"],[483,0.812844,"Layer 2 Up"],[493,0.638676,"Layer 2 Up"],[503,0.957639,"Layer 2 Up"],[513,0.720492,"Layer 2 Up"],[523,0.652039,"Layer 2 Up"],[533,0.587935,"Layer 2 Up"],[543,0.818419,"Layer 2 Up"],[553,0.306161,"Layer 2 Up"],[566,0.973339,"Layer 2 Down"],[576,0.576635,"Layer 2 Down"],[586,0.281298,"Layer 2 Down"],[596,0.069646,"Layer 2 Down"],[606,0.443957,"Layer 2 Down"],[616,0.693134,"Layer 2 Down"],[626,0.631854,"Layer 2 Down"],[636,0.838678,"Layer 2 Down"],[646,0.546304,"Layer 2 Down"],[656,0.217524,"Layer 2 Down"],[666,0.022027,"Layer 2 Down"],[676,0.144894,"Layer 2 Down"],[686,0.909886,"Layer 2 Down"],[711,0.456303,"Layer 3 Up"],[721,0.649549,"Layer 3 Up"],[731,0.912036,"Layer 3 Up"],[741,0.826148,"Layer 3 Up"],[751,0.74387,"Layer 3 Up"],[761,0.835447,"Layer 3 Up"],[771,0.984931,"Layer 3 Up"],[781,0.887438,"Layer 3 Up"],[791,0.613534,"Layer 3 Up"],[801,0.843853,"Layer 3 Up"],[811,0.652254,"Layer 3 Up"],[821,0.806093,"Layer 3 Up"],[831,0.92955,"Layer 3 Up"],[841,0.967677,"Layer 3 Up"],[851,0.645744,"Layer 3 Up"],[861,0.343553,"Layer 3 Up"],[871,0.944011,"Layer 3 Up"],[881,0.627427,"Layer 3 Up"],[891,0.574118,"Layer 3 Up"],[905,0.168257,"Layer 3 Down"],[915,0.360825,"Layer 3 Down"],[925,0.97528,"Layer 3 Down"],[935,0.99962,"Layer 3 Down"],[945,0.99958,"Layer 3 Down"],[955,0.999354,"Layer 3 Down"],[965,0.999183,"Layer 3 Down"],[975,0.992659,"Layer 3 Down"],[985,0.939463,"Layer 3 Down"],[995,0.960267,"Layer 3 Down"],[1005,0.514563,"Layer 3 Down"],[1015,0.003938,"Layer 3 Down"],[1025,0.572404,"Layer 3 Down"],[1035,0.772526,"Layer 3 Down"]],"updates":[[50,0.41283,1],[100,0.689821,5],[150,0.995547,5],[200,0.999107,5],[250,0.565723,4],[300,0.878144,5],[350,0.158416,5],[400,0.026245,3],[450,0.475905,5],[500,0.701171,5],[550,0.711356,5],[600,0.59117,5],[650,0.535454,5],[700,0.368127,5],[750,0.711009,4],[800,0.813044,5],[850,0.839885,5],[900,0.626971,5],[950,0.625995,4],[1000,0.986048,5],[1050,0.564739,5]]},{"id":2,"label":0,"feedrate":20.0,"pressure":4.0,"windows":[[174,0.282429,"Layer 1 Up"],[241,0.710958,"Layer 1 Up"],[251,0.174162,"Layer 1 Up"],[261,0.389291,"Layer 1 Up"],[271,0.45075,"Layer 1 Up"],[287,0.310302,"Layer 1 Up"],[297,0.289964,"Layer 1 Up"],[483,0.234237,"Layer 1 Down"],[509,0.478627,"Layer 1 Down"],[556,0.818964,"Layer 1 Down"],[871,0.376809,"Layer 2 Up"],[988,0.324155,"Layer 2 Up"]],"updates":[[200,0.282429,1],[250,0.710958,1],[300,0.331126,4],[350,0.289964,1],[500,0.234237,1],[550,0.478627,1],[600,0.818964,1],[900,0.376809,1],[1000,0.324155,1]]},{"id":3,"label":0,"feedrate":6.0,"pressure":3.0,"windows":[[91,0.224299,"Layer 1 Up"],[101,0.146958,"Layer 1 Up"],[111,0.077062,"Layer 1 Up"],[124,0.191398,"Layer 1 Up"],[143,0.042998,"Layer 1 Up"],[153,0.050815,"Layer 1 Up"],[163,0.094919,"Layer 1 Up"],[173,0.045386,"Layer 1 Up"],[205,0.051966,"Layer 1 Up"],[215,0.200383,"Layer 1 Up"],[225,0.132406,"Layer 1 Up"],[235,0.159833,"Layer 1 Up"],[245,0.135618,"Layer 1 Up"],[275,0.090169,"Layer 1 Up"],[285,0.036806,"Layer 1 Up"],[295,0.112924,"Layer 1 Up"],[311,0.085898,"Layer 1 Down"],[321,0.072119,"Layer 1 Down"],[331,0.182699,"Layer 1 Down"],[341,0.064406,"Layer 1 Down"],[351,0.174104,"Layer 1 Down"],[389,0.079512,"Layer 1 Down"],[399,0.152355,"Layer 1 Down"],[409,0.121067,"Layer 1 Down"],[429,0.01743,"Layer 1 Down"],[459,0.15614,"Layer 1 Down"],[640,0.087844,"Layer 2 Up"],[650,0.062743,"Layer 2 Up"],[660,0.041521,"Layer 2 Up"],[670,0.038542,"Layer 2 Up"],[680,0.195144,"Layer 2 Up"],[690,0.035515,"Layer 2 Up"],[710,0.246511,"Layer 2 Up"],[720,0.076772,"Layer 2 Up"],[742,0.081066,"Layer 2 Down"],[752,0.022462,"Layer 2 Down"],[762,0.058553,"Layer 2 Down"],[772,0.045663,"Layer 2 Down"],[792,0.216814,"Layer 2 Down"],[812,0.06179,"Layer 2 Down"],[822,0.077509,"Layer 2 Down"],[832,0.045169,"Layer 2 Down"],[842,0.046991,"Layer 2 Down"],[863,0.253879,"Layer 2 Down"],[873,0.217187,"Layer 2 Down"],[904,0.042294,"Layer 2 Down"],[924,0.147837,"Layer 2 Down"],[944,0.037149,"Layer 2 Down"],[954,0.037013,"Layer 2 Down"],[964,0.072559,"Layer 2 Down"],[1104,0.181931,"Layer 3 Up"],[1124,0.03798,"Layer 3 Up"],[1144,0.321849,"Layer 3 Up"],[1154,0.054142,"Layer 3 Up"],[1164,0.081566,"Layer 3 Up"],[1195,0.081648,"Layer 3 Up"],[1205,0.30355,"Layer 3 Up"],[1237,0.045432,"Layer 3 Up"],[1287,0.054661,"Layer 3 Up"],[1297,0.052767,"Layer 3 Up"],[1349,0.337207,"Layer 3 Down"],[1359,0.168077,"Layer 3 Down"],[1369,0.091125,"Layer 3 Down"],[1379,0.378215,"Layer 3 Down"],[1389,0.223358,"Layer 3 Down"],[1399,0.060374,"Layer 3 Down"]],"updates":[[100,0.224299,1],[150,0.138473,3],[200,0.058529,4],[250,0.136147,4],[300,0.087531,3],[350,0.103609,5],[400,0.126808,2],[450,0.096951,3],[500,0.15614,1],[650,0.087844,1],[700,0.074693,5],[750,0.161641,2],[800,0.051936,4],[850,0.100321,4],[900,0.172686,3],[950,0.095065,2],[1000,0.048907,3],[1150,0.109956,2],[1200,0.152519,3],[1250,0.143543,3],[1300,0.054661,1],[1350,0.052767,1],[1400,0.239596,5],[1450,0.060374,1]]},{"id":6,"label":1,"feedrate":6.0,"pressure":4.0,"windows":[[75,0.999997,"Layer 1 Up"],[85,0.910425,"Layer 1 Up"],[95,0.99472,"Layer 1 Up"],[105,0.966652,"Layer 1 Up"],[138,0.818567,"Layer 1 Up"],[168,0.999909,"Layer 1 Up"],[178,0.999957,"Layer 1 Up"],[188,1.0,"Layer 1 Up"],[198,0.999168,"Layer 1 Up"],[208,0.999915,"Layer 1 Up"],[218,1.0,"Layer 1 Up"],[228,0.999954,"Layer 1 Up"],[238,0.999969,"Layer 1 Up"],[248,0.73095,"Layer 1 Up"],[258,0.612544,"Layer 1 Up"],[268,0.992024,"Layer 1 Up"],[278,0.99961,"Layer 1 Up"],[288,0.999892,"Layer 1 Up"],[309,0.989426,"Layer 1 Down"],[319,0.999996,"Layer 1 Down"],[329,0.999999,"Layer 1 Down"],[339,1.0,"Layer 1 Down"],[360,0.999978,"Layer 1 Down"],[391,1.0,"Layer 1 Down"],[401,0.999999,"Layer 1 Down"],[411,0.999973,"Layer 1 Down"],[421,0.998261,"Layer 1 Down"],[431,0.998466,"Layer 1 Down"],[441,0.999981,"Layer 1 Down"],[565,0.99993,"Layer 2 Up"],[575,0.99937,"Layer 2 Up"],[585,0.993376,"Layer 2 Up"],[595,0.999999,"Layer 2 Up"],[605,0.99999,"Layer 2 Up"],[615,0.999751,"Layer 2 Up"],[625,0.999981,"Layer 2 Up"],[635,0.99998,"Layer 2 Up"],[645,0.999984,"Layer 2 Up"],[668,0.92368,"Layer 2 Up"],[678,0.839979,"Layer 2 Up"],[698,0.999995,"Layer 2 Up"],[708,1.0,"Layer 2 Up"],[729,0.990122,"Layer 2 Up"],[739,0.999999,"Layer 2 Up"],[749,0.993737,"Layer 2 Up"],[770,0.997934,"Layer 2 Up"],[780,0.999998,"Layer 2 Up"],[811,0.998525,"Layer 2 Down"],[831,0.999978,"Layer 2 Down"],[841,0.999998,"Layer 2 Down"],[851,0.999955,"Layer 2 Down"],[872,0.999996,"Layer 2 Down"],[882,0.999979,"Layer 2 Down"],[892,1.0,"Layer 2 Down"],[962,0.99401,"Layer 3 Up"],[972,0.991608,"Layer 3 Up"],[982,0.999993,"Layer 3 Up"],[992,0.983081,"Layer 3 Up"],[1013,1.0,"Layer 3 Up"],[1023,0.987261,"Layer 3 Up"],[1063,0.994284,"Layer 3 Up"],[1073,0.999748,"Layer 3 Up"],[1088,0.999929,"Layer 3 Down"],[1098,0.999992,"Layer 3 Down"],[1108,0.999999,"Layer 3 Down"],[1118,0.999836,"Layer 3 Down"],[1128,0.999962,"Layer 3 Down"],[1138,0.999944,"Layer 3 Down"],[1148,0.999823,"Layer 3 Down"],[1169,0.999472,"Layer 3 Down"],[1179,0.999744,"Layer 3 Down"],[1189,0.999844,"Layer 3 Down"],[1199,0.999984,"Layer 3 Down"],[1209,0.997918,"Layer 3 Down"],[1219,0.999997,"Layer 3 Down"],[1229,0.999988,"Layer 3 Down"],[1239,0.985545,"Layer 3 Down"],[1249,0.998657,"Layer 3 Down"]],"updates":[[100,0.955211,2],[150,0.926647,3],[200,0.999955,3],[250,0.999801,5],[300,0.867004,5],[350,0.997355,4],[400,0.999989,2],[450,0.999336,5],[600,0.997559,3],[650,0.99994,5],[700,0.921214,3],[750,0.997529,4],[800,0.997223,3],[850,0.9995,3],[900,0.999977,3],[950,1.0,1],[1000,0.995204,3],[1050,0.990114,3],[1100,0.997987,3],[1150,0.999947,5],[1200,0.999721,4],[1250,0.996686,5]]},{"id":8,"label":1,"feedrate":20.0,"pressure":4.0,"windows":[[41,0.937285,"Layer 1 Up"],[81,0.940505,"Layer 1 Down"],[91,0.926828,"Layer 1 Down"],[129,0.950546,"Layer 2 Up"],[139,0.929454,"Layer 2 Up"],[149,0.815559,"Layer 2 Up"],[177,0.859202,"Layer 2 Up"],[187,0.768254,"Layer 2 Up"],[219,0.759982,"Layer 2 Up"],[229,0.621966,"Layer 2 Up"],[239,0.875072,"Layer 2 Up"],[281,0.654492,"Layer 2 Up"],[331,0.810104,"Layer 2 Down"],[353,0.954465,"Layer 2 Down"],[440,0.786028,"Layer 3 Up"],[450,0.908839,"Layer 3 Up"],[471,0.830592,"Layer 3 Up"],[481,0.897265,"Layer 3 Up"],[495,0.818472,"Layer 3 Down"],[505,0.938659,"Layer 3 Down"],[524,0.749444,"Layer 3 Down"]],"updates":[[50,0.937285,1],[100,0.933666,2],[150,0.94,2],[200,0.814338,3],[250,0.75234,3],[300,0.654492,1],[350,0.810104,1],[400,0.954465,1],[450,0.786028,1],[500,0.878899,3],[550,0.835525,3]]},{"id":11,"label":0,"feedrate":3.0,"pressure":4.0,"windows":[[90,0.82499,"Layer 1 Up"],[100,0.3922,"Layer 1 Up"],[228,0.065105,"Layer 1 Up"],[238,0.51251,"Layer 1 Up"],[248,0.521601,"Layer 1 Up"],[268,0.095761,"Layer 1 Up"],[278,0.055816,"Layer 1 Up"],[288,0.138742,"Layer 1 Up"],[298,0.279792,"Layer 1 Up"],[308,0.756009,"Layer 1 Up"],[318,0.036339,"Layer 1 Up"],[338,0.183789,"Layer 1 Up"],[348,0.778463,"Layer 1 Up"],[358,0.118453,"Layer 1 Up"],[368,0.188303,"Layer 1 Up"],[378,0.404303,"Layer 1 Up"],[388,0.050277,"Layer 1 Up"],[398,0.388431,"Layer 1 Up"],[408,0.674198,"Layer 1 Up"],[418,0.122467,"Layer 1 Up"],[428,0.345396,"Layer 1 Up"],[438,0.161367,"Layer 1 Up"],[448,0.292824,"Layer 1 Up"],[468,0.665358,"Layer 1 Up"],[495,0.040317,"Layer 1 Down"],[505,0.277196,"Layer 1 Down"],[515,0.744299,"Layer 1 Down"],[525,0.18002,"Layer 1 Down"],[535,0.156629,"Layer 1 Down"],[545,0.798287,"Layer 1 Down"],[555,0.349207,"Layer 1 Down"],[565,0.874751,"Layer 1 Down"],[575,0.90954,"Layer 1 Down"],[585,0.143556,"Layer 1 Down"],[595,0.364789,"Layer 1 Down"],[605,0.894212,"Layer 1 Down"],[615,0.373563,"Layer 1 Down"],[625,0.181731,"Layer 1 Down"],[635,0.147013,"Layer 1 Down"],[795,0.631857,"Layer 2 Up"],[805,0.151203,"Layer 2 Up"],[815,0.4658,"Layer 2 Up"],[825,0.602606,"Layer 2 Up"],[835,0.447788,"Layer 2 Up"],[845,0.630146,"Layer 2 Up"],[855,0.026729,"Layer 2 Up"],[865,0.133389,"Layer 2 Up"],[875,0.42464,"Layer 2 Up"],[885,0.278002,"Layer 2 Up"],[895,0.523518,"Layer 2 Up"],[905,0.780095,"Layer 2 Up"],[915,0.044006,"Layer 2 Up"],[925,0.488092,"Layer 2 Up"],[935,0.269093,"Layer 2 Up"],[945,0.761061,"Layer 2 Up"],[955,0.123572,"Layer 2 Up"],[965,0.078504,"Layer 2 Up"],[975,0.670053,"Layer 2 Up"],[985,0.853753,"Layer 2 Up"],[995,0.049685,"Layer 2 Up"],[1016,0.202418,"Layer 2 Up"],[1026,0.208771,"Layer 2 Up"],[1036,0.172598,"Layer 2 Up"],[1057,0.27686,"Layer 2 Up"],[1067,0.193462,"Layer 2 Up"],[1077,0.206052,"Layer 2 Up"],[1098,0.867402,"Layer 2 Up"],[1108,0.133668,"Layer 2 Up"],[1118,0.244653,"Layer 2 Up"],[1128,0.470852,"Layer 2 Up"],[1138,0.220783,"Layer 2 Up"],[1148,0.135413,"Layer 2 Up"],[1170,0.609593,"Layer 2 Up"],[1180,0.718151,"Layer 2 Up"],[1190,0.689198,"Layer 2 Up"],[1200,0.240206,"Layer 2 Up"],[1210,0.401175,"Layer 2 Up"],[1220,0.457003,"Layer 2 Up"],[1230,0.498785,"Layer 2 Up"],[1240,0.749648,"Layer 2 Up"],[1250,0.175931,"Layer 2 Up"],[1260,0.168389,"Layer 2 Up"],[1270,0.497501,"Layer 2 Up"],[1280,0.099878,"Layer 2 Up"],[1294,0.151791,"Layer 2 Down"],[1304,0.180691,"Layer 2 Down"],[1327,0.789386,"Layer 2 Down"],[1337,0.544695,"Layer 2 Down"],[1347,0.041288,"Layer 2 Down"],[1357,0.667668,"Layer 2 Down"],[1367,0.418995,"Layer 2 Down"],[1377,0.160092,"Layer 2 Down"],[1402,0.10456,"Layer 2 Down"],[1412,0.007108,"Layer 2 Down"],[1422,0.176469,"Layer 2 Down"],[1432,0.778328,"Layer 2 Down"],[1442,0.370946,"Layer 2 Down"],[1452,0.899161,"Layer 2 Down"],[1462,0.429922,"Layer 2 Down"],[1652,0.268088,"Layer 3 Up"],[1673,0.525639,"Layer 3 Up"],[1683,0.130424,"Layer 3 Up"],[1693,0.685127,"Layer 3 Up"],[1703,0.704959,"Layer 3 Up"],[1713,0.78142,"Layer 3 Up"],[1723,0.231586,"Layer 3 Up"],[1733,0.120693,"Layer 3 Up"],[1743,0.152598,"Layer 3 Up"],[1753,0.687597,"Layer 3 Up"],[1763,0.185783,"Layer 3 Up"],[1773,0.410885,"Layer 3 Up"],[1783,0.058493,"Layer 3 Up"],[1840,0.237434,"Layer 3 Up"],[1850,0.219365,"Layer 3 Up"],[1881,0.032587,"Layer 3 Down"],[1891,0.699295,"Layer 3 Down"],[1901,0.048137,"Layer 3 Down"],[1911,0.123359,"Layer 3 Down"],[1921,0.776033,"Layer 3 Down"],[1931,0.028888,"Layer 3 Down"],[1941,0.068605,"Layer 3 Down"],[1951,0.461097,"Layer 3 Down"],[1961,0.035579,"Layer 3 Down"],[1971,0.308513,"Layer 3 Down"],[1983,0.73086,"Layer 3 Down"],[1993,0.510699,"Layer 3 Down"],[2003,0.123133,"Layer 3 Down"]],"updates":[[100,0.82499,1],[150,0.3922,1],[250,0.288807,2],[300,0.20298,4],[350,0.313982,4],[400,0.30796,5],[450,0.338372,5],[500,0.479091,2],[550,0.279692,5],[600,0.615068,5],[650,0.392262,5],[850,0.459851,5],[900,0.298581,5],[950,0.420961,5],[1000,0.497389,5],[1050,0.158368,4],[1100,0.225458,3],[1150,0.387472,5],[1200,0.538089,4],[1250,0.469364,5],[1300,0.235425,4],[1350,0.416641,4],[1400,0.32201,4],[1450,0.266617,4],[1500,0.566676,3],[1700,0.30805,3],[1750,0.504757,5],[1800,0.299071,5],[1850,0.237434,1],[1900,0.317082,3],[1950,0.209005,5],[2000,0.384012,4],[2050,0.316916,2]]},{"id":12,"label":0,"feedrate":3.0,"pressure":3.0,"windows":[[43,0.817598,"Layer 1 Up"],[72,0.563419,"Layer 1 Up"],[102,0.370876,"Layer 1 Up"],[112,0.263761,"Layer 1 Up"],[122,0.066323,"Layer 1 Up"],[146,0.688256,"Layer 1 Up"],[156,0.757437,"Layer 1 Up"],[176,0.486957,"Layer 1 Up"],[186,0.353918,"Layer 1 Up"],[216,0.534626,"Layer 1 Up"],[226,0.584488,"Layer 1 Up"],[236,0.86606,"Layer 1 Up"],[246,0.1755,"Layer 1 Up"],[256,0.175,"Layer 1 Up"],[266,0.187433,"Layer 1 Up"],[276,0.622464,"Layer 1 Up"],[286,0.215342,"Layer 1 Up"],[296,0.829869,"Layer 1 Up"],[306,0.757604,"Layer 1 Up"],[316,0.588554,"Layer 1 Up"],[326,0.329778,"Layer 1 Up"],[336,0.846005,"Layer 1 Up"],[346,0.257987,"Layer 1 Up"],[356,0.728448,"Layer 1 Up"],[366,0.390345,"Layer 1 Up"],[389,0.795789,"Layer 1 Down"],[399,0.703414,"Layer 1 Down"],[409,0.421511,"Layer 1 Down"],[419,0.035378,"Layer 1 Down"],[429,0.414025,"Layer 1 Down"],[449,0.749952,"Layer 1 Down"],[459,0.344408,"Layer 1 Down"],[469,0.721037,"Layer 1 Down"],[479,0.608435,"Layer 1 Down"],[489,0.040828,"Layer 1 Down"],[517,0.385764,"Layer 1 Down"],[527,0.714297,"Layer 1 Down"],[548,0.557892,"Layer 1 Down"],[558,0.274176,"Layer 1 Down"],[568,0.220113,"Layer 1 Down"],[578,0.871071,"Layer 1 Down"],[588,0.43394,"Layer 1 Down"],[598,0.757263,"Layer 1 Down"],[608,0.361919,"Layer 1 Down"],[618,0.231558,"Layer 1 Down"],[1070,0.313011,"Layer 2 Up"],[1080,0.228856,"Layer 2 Up"],[1090,0.656448,"Layer 2 Up"],[1100,0.159722,"Layer 2 Up"],[1110,0.469771,"Layer 2 Up"],[1120,0.387347,"Layer 2 Up"],[1130,0.529244,"Layer 2 Up"],[1140,0.079269,"Layer 2 Up"],[1150,0.741909,"Layer 2 Up"],[1160,0.51031,"Layer 2 Up"],[1170,0.837474,"Layer 2 Up"],[1180,0.595655,"Layer 2 Up"],[1190,0.312757,"Layer 2 Up"],[1200,0.301682,"Layer 2 Up"],[1210,0.484049,"Layer 2 Up"],[1220,0.742001,"Layer 2 Up"],[1230,0.729648,"Layer 2 Up"],[1240,0.56728,"Layer 2 Up"],[1250,0.090877,"Layer 2 Up"],[1260,0.456123,"Layer 2 Up"],[1270,0.667278,"Layer 2 Up"],[1283,0.333754,"Layer 2 Down"],[1293,0.483622,"Layer 2 Down"],[1303,0.603449,"Layer 2 Down"],[1313,0.170332,"Layer 2 Down"],[1323,0.57843,"Layer 2 Down"],[1333,0.472529,"Layer 2 Down"],[1357,0.84514,"Layer 2 Down"],[1367,0.536663,"Layer 2 Down"],[1391,0.035673,"Layer 2 Down"],[1401,0.864502,"Layer 2 Down"],[1411,0.562619,"Layer 2 Down"],[1421,0.145979,"Layer 2 Down"],[1431,0.694723,"Layer 2 Down"],[1441,0.150116,"Layer 2 Down"],[1451,0.078775,"Layer 2 Down"],[1461,0.460281,"Layer 2 Down"],[1471,0.044305,"Layer 2 Down"],[1481,0.070665,"Layer 2 Down"],[1491,0.586821,"Layer 2 Down"],[1501,0.396884,"Layer 2 Down"],[1610,0.648775,"Layer 3 Up"],[1620,0.628734,"Layer 3 Up"],[1630,0.843835,"Layer 3 Up"],[1640,0.763578,"Layer 3 Up"],[1650,0.457902,"Layer 3 Up"],[1660,0.228532,"Layer 3 Up"],[1670,0.464834,"Layer 3 Up"],[1680,0.59482,"Layer 3 Up"],[1690,0.425942,"Layer 3 Up"],[1700,0.439486,"Layer 3 Up"],[1710,0.605909,"Layer 3 Up"],[1720,0.719426,"Layer 3 Up"],[1730,0.414722,"Layer 3 Up"],[1740,0.52191,"Layer 3 Up"],[1765,0.537118,"Layer 3 Up"],[1775,0.604687,"Layer 3 Up"],[1785,0.750528,"Layer 3 Up"],[1795,0.592243,"Layer 3 Up"],[1805,0.639047,"Layer 3 Up"],[1815,0.684089,"Layer 3 Up"],[1829,0.391934,"Layer 3 Down"],[1839,0.393359,"Layer 3 Down"],[1849,0.612791,"Layer 3 Down"],[1877,0.69393,"Layer 3 Down"],[1887,0.054958,"Layer 3 Down"],[1897,0.139694,"Layer 3 Down"],[1918,0.841827,"Layer 3 Down"],[1928,0.554728,"Layer 3 Down"],[1938,0.469927,"Layer 3 Down"],[1948,0.695304,"Layer 3 Down"],[1958,0.445442,"Layer 3 Down"],[1968,0.570171,"Layer 3 Down"],[1978,0.418977,"Layer 3 Down"],[1988,0.770346,"Layer 3 Down"],[1998,0.580394,"Layer 3 Down"],[2008,0.472456,"Layer 3 Down"],[2018,0.4439,"Layer 3 Down"],[2028,0.368235,"Layer 3 Down"],[2038,0.231511,"Layer 3 Down"],[2048,0.426612,"Layer 3 Down"],[2058,0.344798,"Layer 3 Down"]],"updates":[[100,0.690508,2],[150,0.233653,3],[200,0.571642,4],[250,0.661725,3],[300,0.275148,5],[350,0.670362,5],[400,0.543143,4],[450,0.393582,4],[500,0.492932,5],[550,0.550031,2],[600,0.471438,5],[650,0.450246,3],[1100,0.399439,3],[1150,0.325071,5],[1200,0.599621,5],[1250,0.564932,5],[1300,0.387008,4],[1350,0.461672,5],[1400,0.472492,3],[1450,0.483588,5],[1500,0.248169,5],[1550,0.396884,1],[1650,0.721231,4],[1700,0.434406,5],[1750,0.54029,5],[1800,0.630777,3],[1850,0.540134,5],[1900,0.453893,3],[1950,0.501544,4],[2000,0.580048,5],[2050,0.419299,5],[2100,0.385705,2]]},{"id":13,"label":1,"feedrate":3.0,"pressure":4.0,"windows":[[154,0.660797,"Layer 1 Up"],[164,0.419296,"Layer 1 Up"],[174,0.572362,"Layer 1 Up"],[184,0.880655,"Layer 1 Up"],[194,0.962537,"Layer 1 Up"],[219,0.608738,"Layer 1 Up"],[229,0.076631,"Layer 1 Up"],[239,0.109436,"Layer 1 Up"],[249,0.658099,"Layer 1 Up"],[259,0.674082,"Layer 1 Up"],[279,0.73991,"Layer 1 Up"],[289,0.714871,"Layer 1 Up"],[353,0.233304,"Layer 1 Up"],[363,0.898576,"Layer 1 Up"],[373,0.223682,"Layer 1 Up"],[383,0.381372,"Layer 1 Up"],[405,0.872842,"Layer 1 Up"],[425,0.01983,"Layer 1 Up"],[435,0.417622,"Layer 1 Up"],[445,0.785281,"Layer 1 Up"],[455,0.481532,"Layer 1 Up"],[465,0.875344,"Layer 1 Up"],[475,0.04717,"Layer 1 Up"],[492,0.505207,"Layer 1 Down"],[502,0.192034,"Layer 1 Down"],[528,0.487597,"Layer 1 Down"],[538,0.449053,"Layer 1 Down"],[548,0.095903,"Layer 1 Down"],[567,0.291952,"Layer 1 Down"],[577,0.503182,"Layer 1 Down"],[587,0.356156,"Layer 1 Down"],[597,0.616169,"Layer 1 Down"],[607,0.512954,"Layer 1 Down"],[617,0.308767,"Layer 1 Down"],[627,0.362944,"Layer 1 Down"],[637,0.236717,"Layer 1 Down"],[647,0.371165,"Layer 1 Down"],[657,0.466672,"Layer 1 Down"],[667,0.763508,"Layer 1 Down"],[677,0.771507,"Layer 1 Down"],[687,0.480097,"Layer 1 Down"],[697,0.506843,"Layer 1 Down"],[707,0.028552,"Layer 1 Down"],[717,0.850974,"Layer 1 Down"],[727,0.477229,"Layer 1 Down"],[737,0.367868,"Layer 1 Down"],[747,0.914358,"Layer 1 Down"],[819,0.344981,"Layer 2 Up"],[829,0.229693,"Layer 2 Up"],[839,0.471119,"Layer 2 Up"],[859,0.466526,"Layer 2 Up"],[869,0.544934,"Layer 2 Up"],[892,0.943166,"Layer 2 Up"],[902,0.113684,"Layer 2 Up"],[912,0.286012,"Layer 2 Up"],[922,0.531144,"Layer 2 Up"],[943,0.694893,"Layer 2 Up"],[953,0.065087,"Layer 2 Up"],[963,0.402264,"Layer 2 Up"],[973,0.413939,"Layer 2 Up"],[983,0.097433,"Layer 2 Up"],[993,0.166867,"Layer 2 Up"],[1003,0.926158,"Layer 2 Up"],[1035,0.518578,"Layer 2 Down"],[1045,0.193931,"Layer 2 Down"],[1055,0.628975,"Layer 2 Down"],[1065,0.846995,"Layer 2 Down"],[1075,0.667508,"Layer 2 Down"],[1085,0.097146,"Layer 2 Down"],[1106,0.393231,"Layer 2 Down"],[1116,0.219004,"Layer 2 Down"],[1126,0.249651,"Layer 2 Down"],[1136,0.278736,"Layer 2 Down"],[1146,0.825007,"Layer 2 Down"],[1156,0.260371,"Layer 2 Down"],[1166,0.553697,"Layer 2 Down"],[1176,0.513478,"Layer 2 Down"],[1186,0.479335,"Layer 2 Down"],[1196,0.688437,"Layer 2 Down"],[1206,0.044771,"Layer 2 Down"],[1216,0.696474,"Layer 2 Down"],[1238,0.050479,"Layer 2 Down"],[1248,0.104328,"Layer 2 Down"],[1258,0.308108,"Layer 2 Down"],[1566,0.666089,"Layer 3 Up"],[1576,0.895779,"Layer 3 Up"],[1586,0.201669,"Layer 3 Up"],[1596,0.222923,"Layer 3 Up"],[1606,0.613322,"Layer 3 Up"],[1616,0.559186,"Layer 3 Up"],[1626,0.675561,"Layer 3 Up"],[1636,0.89222,"Layer 3 Up"],[1646,0.772203,"Layer 3 Up"],[1668,0.62024,"Layer 3 Up"],[1698,0.791718,"Layer 3 Up"],[1708,0.723602,"Layer 3 Up"],[1731,0.345234,"Layer 3 Up"],[1741,0.032738,"Layer 3 Up"],[1763,0.33172,"Layer 3 Up"],[1773,0.865789,"Layer 3 Up"],[1783,0.888701,"Layer 3 Up"],[1793,0.953343,"Layer 3 Up"],[1803,0.716084,"Layer 3 Up"],[1813,0.418377,"Layer 3 Up"],[1823,0.400486,"Layer 3 Up"],[1836,0.370572,"Layer 3 Down"],[1846,0.810373,"Layer 3 Down"],[1856,0.121002,"Layer 3 Down"],[1866,0.821838,"Layer 3 Down"],[1876,0.779931,"Layer 3 Down"],[1900,0.811438,"Layer 3 Down"],[1910,0.033119,"Layer 3 Down"],[1920,0.805438,"Layer 3 Down"],[1930,0.697208,"Layer 3 Down"],[1940,0.08655,"Layer 3 Down"],[1950,0.589595,"Layer 3 Down"],[1960,0.76624,"Layer 3 Down"],[1970,0.573117,"Layer 3 Down"],[1980,0.304282,"Layer 3 Down"],[1990,0.638998,"Layer 3 Down"],[2012,0.063692,"Layer 3 Down"],[2022,0.136439,"Layer 3 Down"],[2032,0.678838,"Layer 3 Down"],[2042,0.887721,"Layer 3 Down"],[2052,0.276659,"Layer 3 Down"]],"updates":[[200,0.633278,4],[250,0.439336,4],[300,0.696741,4],[400,0.434234,4],[450,0.436765,3],[500,0.547332,4],[550,0.408473,4],[600,0.311798,4],[650,0.40751,5],[700,0.57059,5],[750,0.446293,5],[800,0.914358,1],[850,0.348598,3],[900,0.50573,2],[950,0.468501,4],[1000,0.334723,5],[1050,0.537201,3],[1100,0.486911,5],[1150,0.285156,4],[1200,0.526378,5],[1250,0.37004,4],[1300,0.206218,2],[1600,0.587846,3],[1650,0.592642,5],[1700,0.696222,2],[1750,0.473323,4],[1800,0.695404,3],[1850,0.571772,5],[1900,0.633286,4],[1950,0.48675,5],[2000,0.574446,5],[2050,0.29299,3],[2100,0.58219,2]]},{"id":14,"label":1,"feedrate":3.0,"pressure":3.0,"windows":[[221,0.786493,"Layer 1 Up"],[236,0.899574,"Layer 1 Up"],[246,0.559975,"Layer 1 Up"],[256,0.73774,"Layer 1 Up"],[266,0.381236,"Layer 1 Up"],[292,0.487335,"Layer 1 Up"],[302,0.937178,"Layer 1 Up"],[312,0.910399,"Layer 1 Up"],[332,0.59686,"Layer 1 Up"],[342,0.710632,"Layer 1 Up"],[352,0.797072,"Layer 1 Up"],[362,0.416516,"Layer 1 Up"],[372,0.96557,"Layer 1 Up"],[382,0.736538,"Layer 1 Up"],[400,0.552094,"Layer 1 Up"],[410,0.400347,"Layer 1 Up"],[420,0.664387,"Layer 1 Up"],[430,0.860832,"Layer 1 Up"],[450,0.82208,"Layer 1 Up"],[460,0.668028,"Layer 1 Up"],[470,0.905033,"Layer 1 Up"],[480,0.857937,"Layer 1 Up"],[490,0.815487,"Layer 1 Up"],[511,0.419127,"Layer 1 Up"],[521,0.461517,"Layer 1 Up"],[531,0.442135,"Layer 1 Up"],[541,0.826751,"Layer 1 Up"],[551,0.613842,"Layer 1 Up"],[571,0.592575,"Layer 1 Up"],[584,0.919441,"Layer 1 Down"],[594,0.786836,"Layer 1 Down"],[604,0.51885,"Layer 1 Down"],[614,0.600803,"Layer 1 Down"],[624,0.85471,"Layer 1 Down"],[634,0.892374,"Layer 1 Down"],[644,0.860621,"Layer 1 Down"],[672,0.712492,"Layer 1 Down"],[682,0.699963,"Layer 1 Down"],[692,0.448896,"Layer 1 Down"],[702,0.549912,"Layer 1 Down"],[712,0.929578,"Layer 1 Down"],[742,0.415996,"Layer 1 Down"],[752,0.735183,"Layer 1 Down"],[772,0.842086,"Layer 1 Down"],[782,0.742389,"Layer 1 Down"],[792,0.879523,"Layer 1 Down"],[802,0.699187,"Layer 1 Down"],[812,0.911735,"Layer 1 Down"],[832,0.852074,"Layer 1 Down"],[842,0.610145,"Layer 1 Down"],[852,0.537965,"Layer 1 Down"],[862,0.877813,"Layer 1 Down"],[872,0.497671,"Layer 1 Down"],[882,0.857527,"Layer 1 Down"],[922,0.475326,"Layer 1 Down"],[1060,0.913154,"Layer 2 Up"],[1070,0.309082,"Layer 2 Up"],[1080,0.762456,"Layer 2 Up"],[1090,0.268383,"Layer 2 Up"],[1100,0.668685,"Layer 2 Up"],[1110,0.465037,"Layer 2 Up"],[1120,0.721814,"Layer 2 Up"],[1130,0.54073,"Layer 2 Up"],[1140,0.932366,"Layer 2 Up"],[1150,0.874049,"Layer 2 Up"],[1173,0.556674,"Layer 2 Up"],[1183,0.950656,"Layer 2 Up"],[1203,0.501102,"Layer 2 Up"],[1213,0.598951,"Layer 2 Up"],[1223,0.424279,"Layer 2 Up"],[1233,0.558308,"Layer 2 Up"],[1243,0.914183,"Layer 2 Up"],[1253,0.674188,"Layer 2 Up"],[1263,0.473684,"Layer 2 Up"],[1273,0.898215,"Layer 2 Up"],[1305,0.946775,"Layer 2 Up"],[1315,0.882641,"Layer 2 Up"],[1325,0.572487,"Layer 2 Up"],[1335,0.853802,"Layer 2 Up"],[1345,0.873357,"Layer 2 Up"],[1355,0.876301,"Layer 2 Up"],[1376,0.818687,"Layer 2 Down"],[1386,0.720742,"Layer 2 Down"],[1416,0.877207,"Layer 2 Down"],[1426,0.893806,"Layer 2 Down"],[1436,0.351054,"Layer 2 Down"],[1446,0.941049,"Layer 2 Down"],[1456,0.894742,"Layer 2 Down"],[1466,0.895473,"Layer 2 Down"],[1487,0.211267,"Layer 2 Down"],[1497,0.834694,"Layer 2 Down"],[1507,0.651341,"Layer 2 Down"],[1517,0.899263,"Layer 2 Down"],[1527,0.722544,"Layer 2 Down"],[1537,0.868861,"Layer 2 Down"],[1547,0.605436,"Layer 2 Down"],[1557,0.788845,"Layer 2 Down"],[1567,0.83019,"Layer 2 Down"],[1629,0.870948,"Layer 3 Up"],[1652,0.902761,"Layer 3 Up"],[1662,0.931507,"Layer 3 Up"],[1672,0.547448,"Layer 3 Up"],[1682,0.803733,"Layer 3 Up"],[1703,0.825207,"Layer 3 Up"],[1713,0.872386,"Layer 3 Up"],[1723,0.501268,"Layer 3 Up"],[1733,0.585519,"Layer 3 Up"],[1755,0.597779,"Layer 3 Up"],[1765,0.567998,"Layer 3 Up"],[1775,0.760024,"Layer 3 Up"],[1785,0.699343,"Layer 3 Up"],[1795,0.556101,"Layer 3 Up"],[1805,0.416821,"Layer 3 Up"],[1826,0.980416,"Layer 3 Up"],[1836,0.537288,"Layer 3 Up"],[1856,0.351816,"Layer 3 Up"],[1866,0.438266,"Layer 3 Up"],[1876,0.891616,"Layer 3 Up"],[1886,0.709137,"Layer 3 Up"],[1896,0.671995,"Layer 3 Up"],[1906,0.899114,"Layer 3 Up"],[1916,0.322648,"Layer 3 Up"],[1926,0.832919,"Layer 3 Up"],[1936,0.644048,"Layer 3 Up"],[1946,0.692151,"Layer 3 Up"],[1956,0.237715,"Layer 3 Up"],[1986,0.717393,"Layer 3 Down"],[1996,0.940698,"Layer 3 Down"],[2006,0.386069,"Layer 3 Down"],[2016,0.374206,"Layer 3 Down"],[2026,0.927043,"Layer 3 Down"],[2036,0.724061,"Layer 3 Down"],[2046,0.519212,"Layer 3 Down"],[2056,0.737141,"Layer 3 Down"],[2066,0.959836,"Layer 3 Down"],[2076,0.548323,"Layer 3 Down"],[2099,0.747512,"Layer 3 Down"],[2109,0.869061,"Layer 3 Down"],[2119,0.596534,"Layer 3 Down"],[2149,0.919713,"Layer 3 Down"],[2159,0.437673,"Layer 3 Down"],[2169,0.816841,"Layer 3 Down"],[2179,0.734444,"Layer 3 Down"],[2189,0.731794,"Layer 3 Down"],[2199,0.249448,"Layer 3 Down"],[2209,0.472142,"Layer 3 Down"],[2219,0.76222,"Layer 3 Down"],[2229,0.901113,"Layer 3 Down"]],"updates":[[250,0.843034,2],[300,0.55965,3],[350,0.732943,4],[400,0.725266,5],[450,0.619415,4],[500,0.813713,5],[550,0.537382,4],[600,0.708619,3],[650,0.730715,5],[700,0.757692,3],[750,0.642795,3],[800,0.683914,4],[850,0.83563,4],[900,0.676224,5],[950,0.475326,1],[1100,0.563269,4],[1150,0.665727,5],[1200,0.793793,3],[1250,0.52066,4],[1300,0.740067,4],[1350,0.813926,4],[1400,0.822272,4],[1450,0.707355,3],[1500,0.735633,4],[1550,0.79534,5],[1600,0.74149,3],[1650,0.870948,1],[1700,0.796362,4],[1750,0.696095,4],[1800,0.656286,4],[1850,0.622656,4],[1900,0.597709,4],[1950,0.674145,5],[2000,0.549086,3],[2050,0.670415,5],[2100,0.691128,4],[2150,0.737702,3],[2200,0.728093,5],[2250,0.596231,4]]},{"id":15,"label":1,"feedrate":6.0,"pressure":3.0,"windows":[[245,0.65569,"Layer 1 Up"],[255,0.739956,"Layer 1 Up"],[265,0.452335,"Layer 1 Up"],[275,0.183018,"Layer 1 Up"],[285,0.318912,"Layer 1 Up"],[305,0.346481,"Layer 1 Up"],[325,0.478285,"Layer 1 Up"],[345,0.948267,"Layer 1 Up"],[366,0.822957,"Layer 1 Up"],[383,0.484606,"Layer 1 Down"],[393,0.254751,"Layer 1 Down"],[403,0.574001,"Layer 1 Down"],[413,0.789995,"Layer 1 Down"],[423,0.424447,"Layer 1 Down"],[452,0.838244,"Layer 2 Up"],[467,0.775397,"Layer 2 Up"],[487,0.612503,"Layer 2 Up"],[497,0.120739,"Layer 2 Up"],[507,0.77446,"Layer 2 Up"],[518,0.817817,"Layer 2 Down"],[548,0.606738,"Layer 2 Down"],[558,0.415203,"Layer 2 Down"],[578,0.551947,"Layer 2 Down"],[588,0.804711,"Layer 2 Down"],[608,0.879667,"Layer 2 Down"],[649,0.425526,"Layer 2 Down"],[659,0.894062,"Layer 2 Down"],[669,0.813771,"Layer 2 Down"],[679,0.785202,"Layer 2 Down"],[834,0.193468,"Layer 3 Up"],[855,0.9173,"Layer 3 Up"],[865,0.842283,"Layer 3 Up"],[875,0.675754,"Layer 3 Up"],[905,0.868568,"Layer 3 Up"],[915,0.510525,"Layer 3 Up"],[925,0.202084,"Layer 3 Up"],[945,0.324189,"Layer 3 Up"],[955,0.611982,"Layer 3 Up"],[975,0.771211,"Layer 3 Up"],[985,0.65622,"Layer 3 Up"],[995,0.722459,"Layer 3 Up"],[1015,0.526996,"Layer 3 Up"],[1047,0.716817,"Layer 3 Up"],[1057,0.105998,"Layer 3 Up"],[1067,0.889763,"Layer 3 Up"],[1079,0.929525,"Layer 3 Down"],[1108,0.857899,"Layer 3 Down"],[1128,0.818029,"Layer 3 Down"],[1138,0.452574,"Layer 3 Down"]],"updates":[[300,0.469982,5],[350,0.412383,2],[400,0.751943,3],[450,0.510798,4],[500,0.742048,3],[550,0.571005,3],[600,0.59465,4],[650,0.879667,1],[700,0.72964,4],[850,0.193468,1],[900,0.811779,3],[950,0.527059,3],[1000,0.590901,4],[1050,0.624727,2],[1100,0.660526,4],[1150,0.709501,3]]}]};
+const THRESHOLD = R.threshold, UPDATE = 50;
+
+const $ = id => document.getElementById(id);
+const pct = x => (x * 100).toFixed(1) + '%';
+const cond = label => label ? 'Worn' : 'Unworn';
+const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+const LEVELS = { updates: { unit: 'Five-second answers', one: 'answer', many: 'answers' }, windows: { unit: 'One-second windows', one: 'window', many: 'windows' } };
+let level = 'updates';
+
+// One list of cases for each level: [time in readings, score, detail]
+const cases = (run, kind) => run[kind].map(([at, score, extra]) => ({ id: run.id, label: run.label, at, score, extra, said: score >= THRESHOLD ? 1 : 0 }));
+
+function probColor(p) {
+  // green (unworn) to amber (unsure) to red (worn), kept muted for the paper background
+  const ok = [46, 125, 91], mid = [224, 165, 38], bad = [200, 54, 43];
+  const [a, b, t] = p < .5 ? [ok, mid, p / .5] : [mid, bad, (p - .5) / .5];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+
+function showLevel() {
+  const k = R.scores[level], words = LEVELS[level], [[tn, fp], [fn, tp]] = k.confusion_matrix;
+  // ---------- headline numbers ----------
+  [['Worn', k.worn_recall], ['Unworn', k.unworn_recall]].forEach(([name, value]) => { $('k' + name).textContent = pct(value); $('b' + name).style.width = value * 100 + '%'; });
+  $('kF1').textContent = k.macro_f1.toFixed(2); $('bF1').style.width = k.macro_f1 * 100 + '%';
+  $('flag').hidden = k.macro_f1 >= .85;
+  $('kCount').textContent = k.count; $('kUnit').textContent = words.unit;
+  $('kNote').textContent = `From ${R.runs.length} recordings.` + (level === 'updates' ? ` ${R.coverage.active_abstentions} more moments had too few readings to answer.` : '');
+
+  // ---------- confusion matrix ----------
+  const cell = (n, good, note) => `<div class="cell" style="background:rgba(${good ? '46,125,91' : '200,54,43'},${Math.min(.42, n / k.count * 1.8).toFixed(3)})"><b>${n}</b><span>${note}</span></div>`;
+  $('cm').innerHTML =
+    `<div></div><div class="axis-top">Model: unworn</div><div class="axis-top">Model: worn</div>` +
+    `<div class="axis-side">True: unworn</div>${cell(tn, true, 'correct')}${cell(fp, false, 'false alarm')}` +
+    `<div class="axis-side">True: worn</div>${cell(fn, false, 'missed wear')}${cell(tp, true, 'correct')}`;
+  $('cmFoot').textContent = `The model catches ${tp} of ${tp + fn} worn ${words.many}, but calls ${fp} of ${tn + fp} unworn ${words.many} worn.`;
+
+  // ---------- recordings ----------
+  const runs = R.runs.map(run => {
+    const list = cases(run, level), average = mean(list.map(c => c.score));
+    return { run, list, right: list.filter(c => c.said === run.label).length, average, said: average >= THRESHOLD ? 1 : 0 };
+  });
+  $('recs').innerHTML = runs.map(({ run, list, right }) => {
+    const byTime = new Map(list.map(c => [c.at, c])), last = list[list.length - 1].at, cells = [];
+    // Five-second answers keep their place in time, so moments without an answer stay visible.
+    if (level === 'updates') for (let at = list[0].at; at <= last; at += UPDATE) cells.push(byTime.get(at) || { at });
+    else cells.push(...list);
+    return `<div class="name">Experiment ${run.id}<small>${cond(run.label)}</small></div>
+      <div class="strip">${cells.map(c => c.score === undefined ? `<i class="none" title="${c.at / 10} s: no answer"></i>` : `<i style="background:${probColor(c.score)}" title="${c.at / 10} s: ${Math.round(c.score * 100)}% worn"></i>`).join('')}</div>
+      <div class="share">${Math.round(right / list.length * 100)}%<small>right</small></div>`;
+  }).join('');
+  $('runNote').textContent = `Each recording judged by its average score. ${runs.filter(r => r.said === r.run.label).length} of ${runs.length} are right.`;
+  $('tbl').innerHTML = `<thead><tr><th>Experiment</th><th>Actual</th><th class="r">Feed rate</th><th class="r">Clamp</th><th class="r">Right</th><th class="r">Average</th><th>Model said</th></tr></thead><tbody>${runs.map(({ run, list, right, average, said }) =>
+    `<tr><td>${run.id}</td><td>${cond(run.label)}</td><td class="r">${run.feedrate}</td><td class="r">${run.pressure} bar</td><td class="r">${right} of ${list.length}</td><td class="r">${pct(average)}</td><td>${cond(said)}${said !== run.label ? ' <span class="miss">· wrong</span>' : ''}</td></tr>`).join('')}</tbody>`;
+
+  // ---------- mistakes ----------
+  $('alerts').innerHTML = runs.flatMap(r => r.list).filter(c => c.said !== c.label).sort((a, b) => Math.abs(b.score - .5) - Math.abs(a.score - .5)).slice(0, 5).map(c =>
+    `<li><b>Experiment ${c.id}, at ${(c.at / 10).toFixed(1)} s</b><em>${pct(c.score)}</em><span>Tool was ${cond(c.label).toLowerCase()}. The model said ${cond(c.said).toLowerCase()}.</span></li>`).join('');
+  $('rowsNote').textContent = `All ${k.count} ${words.many}, with the worn probability and the actual tool condition.`;
+  page = 0;
+  showRows();
+}
+
+// ---------- every prediction ----------
+const PAGE = 12;
+let page = 0;
+function picked() {
+  const kind = $('show').value, typed = $('find').value.trim(), number = typed.replace(/\D/g, '');
+  return R.runs.flatMap(run => cases(run, level)).filter(c => ({ all: true, wrong: c.said !== c.label, unworn: !c.label, worn: c.label })[kind] && (!typed || String(c.id) === number));
+}
+function showRows() {
+  const list = picked(), pages = Math.max(1, Math.ceil(list.length / PAGE)), detail = level === 'updates' ? 'Windows averaged' : 'Cutting stage';
+  page = Math.min(page, pages - 1);
+  $('rows').innerHTML = `<thead><tr><th>Experiment</th><th class="r">Time</th><th>${detail}</th><th>Actual</th><th>Model said</th><th class="r">Worn probability</th></tr></thead><tbody>${list.slice(page * PAGE, (page + 1) * PAGE).map(c =>
+    `<tr><td>${c.id}</td><td class="r">${(c.at / 10).toFixed(1)} s</td><td>${c.extra}</td><td>${cond(c.label)}</td><td>${cond(c.said)}${c.said !== c.label ? ' <span class="miss">· wrong</span>' : ''}</td><td class="r">${pct(c.score)}</td></tr>`).join('') || '<tr><td colspan="6">Nothing matches. Experiments 9, 10, 17 and 18 are not scored here.</td></tr>'}</tbody>`;
+  $('count').textContent = `${list.length} ${list.length === 1 ? LEVELS[level].one : LEVELS[level].many}, page ${page + 1} of ${pages}`;
+  $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1; $('save').disabled = !list.length;
+}
+$('show').onchange = $('find').oninput = () => { page = 0; showRows(); };
+$('prev').onclick = () => { page--; showRows(); };
+$('next').onclick = () => { page++; showRows(); };
+$('save').onclick = () => {
+  const text = [`experiment,time_s,${level === 'updates' ? 'windows_averaged' : 'stage'},actual,predicted,worn_probability`, ...picked().map(c => [c.id, (c.at / 10).toFixed(1), c.extra, cond(c.label), cond(c.said), c.score].join(','))].join('\r\n');
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: level === 'updates' ? 'five_second_answers.csv' : 'one_second_windows.csv' });
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
+// ---------- parts that do not change with the level ----------
+$('cmp').innerHTML = `<thead><tr><th>Model</th><th>Macro F1</th><th class="num">Unworn found</th><th class="num">Worn found</th></tr></thead><tbody>${R.models.map((m, i) => `
+  <tr><td class="name ${i ? '' : 'first'}">${m.name}</td>
+    <td><div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><i style="width:${m.macro_f1 * 100}%"></i></div><span class="nums">${m.macro_f1.toFixed(2)}</span></div></td>
+    <td class="num">${Math.round(m.unworn_recall * 100)}%</td><td class="num">${Math.round(m.worn_recall * 100)}%</td></tr>`).join('')}</tbody>`;
+$('cmpNote').textContent = `Bars show macro F1 for one-second windows. With two-second windows it was the other way round: ANN ${R.two_seconds.statistical_ann.toFixed(2)}, CNN ${R.two_seconds.temporal_cnn.toFixed(2)}. The CNN is not clearly better.`;
+$('steps').innerHTML = [['10 × 9', 'Ten readings of nine current and power signals: one second'], ['Scaling', 'Uses the training recordings only'],
+  ['4 filters', 'Each looks at three readings in a row (convolution, then ReLU)'], ['Average', 'Each filter is averaged over the second, then turned into a score'],
+  ['One answer', 'Scores from the last five seconds are averaged. Worn at 50% or more']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('');
+$('folds').innerHTML = `<thead><tr><th>Left out</th><th class="r">Training rounds</th><th class="r">Unworn found</th><th class="r">Worn found</th><th class="r">Macro F1</th></tr></thead><tbody>${R.folds.map(f =>
+  `<tr><td>${f.pair.join(' and ')}</td><td class="r">${f.epochs}</td><td class="r">${Math.round(f.unworn_recall * 100)}%</td><td class="r">${Math.round(f.worn_recall * 100)}%</td><td class="r">${f.macro_f1.toFixed(2)}</td></tr>`).join('')}</tbody>`;
+const most = Math.max(.001, ...R.importance.map(f => f[1]));
+$('feat').innerHTML = `<tbody>${R.importance.map(([name, v]) => `
+  <tr><td class="n">${name}</td><td><div class="bar"><i style="width:${Math.max(0, v / most) * 100}%"></i></div></td><td class="v">${v > 0 ? '+' : ''}${v.toFixed(3)}</td></tr>`).join('')}</tbody>`;
+const windowsOf = ids => ids.reduce((sum, id) => sum + R.all_windows[id], 0);
+$('divided').innerHTML = `<thead><tr><th>Used for</th><th>Experiments</th><th class="r">Windows</th></tr></thead><tbody>${[['Training and testing in turn', R.runs.map(r => r.id)], ['Training only', [9]], ['Kept for the final test, not scored here', [10, 17, 18]]].map(([name, ids]) =>
+  `<tr><td>${name}</td><td>${ids.join(', ')}</td><td class="r">${windowsOf(ids)}</td></tr>`).join('')}</tbody>`;
+$('limits').innerHTML = ['There are only ten tested recordings. Windows from one recording are alike, so more windows do not mean more evidence.',
+  'The team looked at these recordings many times while choosing the model, so the scores may be optimistic. This is not a final test.',
+  'The worn probability is the model\'s own score. It is not a measured amount of wear.',
+  'Labels only say unworn or worn for a whole recording.',
+  'Five models were saved, one for each round. There is no single final model yet.'].map(t => `<li>${t}</li>`).join('');
+$('level').onchange = e => { level = e.target.value; showLevel(); };
+showLevel();
+</script>
+</body>
+</html>
