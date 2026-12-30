@@ -50,3 +50,30 @@ the scores.
 - Ten recordings were scored, and both models were developed on them. This is not a final test.
 - Experiments 10, 17 and 18 were not opened.
 - A different candidate was chosen in different rounds, so the choice itself is not stable.
+
+## Trying to improve it
+
+```powershell
+python Program/prepare_clean_dataset.py --include-incomplete --window-samples 10 --output Dataset/cleaned_10/with_unfinished
+python Our_model/improve_our_model.py
+```
+
+Three ideas were tested on one model, the ANN with a 5 s average. Macro F1 at the same 240 moments:
+
+| Model | 5 s | 15 s | 30 s |
+| --- | ---: | ---: | ---: |
+| ANN as before | 0.775 | 0.821 | 0.833 |
+| ANN + unfinished runs 4, 5, 7, 16 | 0.721 | 0.746 | 0.758 |
+| ANN + from normal | 0.697 | 0.714 | 0.723 |
+| ANN + both | 0.614 | 0.634 | 0.633 |
+| CNN | 0.757 | 0.778 | 0.815 |
+
+- **Unfinished runs made it worse.** They add only 29 windows, one of them from experiment 5.
+- **Comparing with normal made it worse.** A likely reason: normal has to come from another
+  recording, and recordings also differ for reasons other than wear. We did not test this.
+- **Deciding over a longer time helped both models.** The warning comes later in exchange.
+- "As before" was chosen in all five rounds, using only the other recordings.
+
+Read the 0.775 with care. This ANN was picked for this test after the first comparison showed
+it was the strongest candidate, so its score is probably a little high. The difference from
+the CNN at 5 s ranges from -0.12 to +0.17 when the recordings are redrawn: still no clear winner.
