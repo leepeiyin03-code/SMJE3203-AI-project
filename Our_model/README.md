@@ -77,3 +77,22 @@ Three ideas were tested on one model, the ANN with a 5 s average. Macro F1 at th
 Read the 0.775 with care. This ANN was picked for this test after the first comparison showed
 it was the strongest candidate, so its score is probably a little high. The difference from
 the CNN at 5 s ranges from -0.12 to +0.17 when the recordings are redrawn: still no clear winner.
+
+## Our own CNN
+
+```powershell
+python Our_model/train_our_cnn.py
+```
+
+A NumPy CNN, separate from the team's: eight filters instead of four, the peak of each filter
+as well as its average, and one or five seconds of readings, chosen in each round on the other
+recordings. It has 241 values to learn. Macro F1 at the same 240 moments:
+
+| Model | 5 s | 15 s | 30 s | Unworn found (5 s) | Worn found (5 s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Our CNN | 0.737 | 0.791 | 0.812 | 71.4% | 76.0% |
+| Team's CNN | 0.757 | 0.778 | 0.815 | 68.9% | 82.6% |
+| Our first model | 0.742 | 0.758 | 0.758 | 76.5% | 71.9% |
+
+No clear winner: the difference at 5 s (ours minus the team's) ranges from -0.14 to +0.09
+when the recordings are redrawn. The extra filters, peaks and longer view did not help.

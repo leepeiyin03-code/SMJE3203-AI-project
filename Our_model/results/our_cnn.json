@@ -1,0 +1,541 @@
+{
+ "values_to_learn": 241,
+ "decisions": {
+  "Our CNN": {
+   "5 s": {
+    "macro_f1": 0.7372765025803201,
+    "unworn_recall": 0.7142857142857143,
+    "worn_recall": 0.7603305785123967,
+    "accuracy": 0.7375,
+    "confusion_matrix": [
+     [
+      85,
+      34
+     ],
+     [
+      29,
+      92
+     ]
+    ]
+   },
+   "15 s": {
+    "macro_f1": 0.7911445279866333,
+    "unworn_recall": 0.7478991596638656,
+    "worn_recall": 0.8347107438016529,
+    "accuracy": 0.7916666666666666,
+    "confusion_matrix": [
+     [
+      89,
+      30
+     ],
+     [
+      20,
+      101
+     ]
+    ]
+   },
+   "30 s": {
+    "macro_f1": 0.8119482509446119,
+    "unworn_recall": 0.7647058823529411,
+    "worn_recall": 0.859504132231405,
+    "accuracy": 0.8125,
+    "confusion_matrix": [
+     [
+      91,
+      28
+     ],
+     [
+      17,
+      104
+     ]
+    ]
+   }
+  },
+  "Lee's CNN": {
+   "5 s": {
+    "macro_f1": 0.7569662685941756,
+    "unworn_recall": 0.6890756302521008,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.7583333333333333,
+    "confusion_matrix": [
+     [
+      82,
+      37
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   },
+   "15 s": {
+    "macro_f1": 0.7783006535947712,
+    "unworn_recall": 0.7226890756302521,
+    "worn_recall": 0.8347107438016529,
+    "accuracy": 0.7791666666666667,
+    "confusion_matrix": [
+     [
+      86,
+      33
+     ],
+     [
+      20,
+      101
+     ]
+    ]
+   },
+   "30 s": {
+    "macro_f1": 0.8151131031584845,
+    "unworn_recall": 0.7310924369747899,
+    "worn_recall": 0.9008264462809917,
+    "accuracy": 0.8166666666666667,
+    "confusion_matrix": [
+     [
+      87,
+      32
+     ],
+     [
+      12,
+      109
+     ]
+    ]
+   }
+  },
+  "Our first model": {
+   "5 s": {
+    "macro_f1": 0.7415948874687414,
+    "unworn_recall": 0.7647058823529411,
+    "worn_recall": 0.71900826446281,
+    "accuracy": 0.7416666666666667,
+    "confusion_matrix": [
+     [
+      91,
+      28
+     ],
+     [
+      34,
+      87
+     ]
+    ]
+   },
+   "15 s": {
+    "macro_f1": 0.7577276524644946,
+    "unworn_recall": 0.8151260504201681,
+    "worn_recall": 0.7024793388429752,
+    "accuracy": 0.7583333333333333,
+    "confusion_matrix": [
+     [
+      97,
+      22
+     ],
+     [
+      36,
+      85
+     ]
+    ]
+   },
+   "30 s": {
+    "macro_f1": 0.7577276524644946,
+    "unworn_recall": 0.8151260504201681,
+    "worn_recall": 0.7024793388429752,
+    "accuracy": 0.7583333333333333,
+    "confusion_matrix": [
+     [
+      97,
+      22
+     ],
+     [
+      36,
+      85
+     ]
+    ]
+   }
+  },
+  "Our CNN, always 1 s": {
+   "5 s": {
+    "macro_f1": 0.7456169310698337,
+    "unworn_recall": 0.7226890756302521,
+    "worn_recall": 0.768595041322314,
+    "accuracy": 0.7458333333333333,
+    "confusion_matrix": [
+     [
+      86,
+      33
+     ],
+     [
+      28,
+      93
+     ]
+    ]
+   },
+   "15 s": {
+    "macro_f1": 0.7699346405228757,
+    "unworn_recall": 0.7142857142857143,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.7708333333333334,
+    "confusion_matrix": [
+     [
+      85,
+      34
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   },
+   "30 s": {
+    "macro_f1": 0.7734265734265734,
+    "unworn_recall": 0.6974789915966386,
+    "worn_recall": 0.8512396694214877,
+    "accuracy": 0.775,
+    "confusion_matrix": [
+     [
+      83,
+      36
+     ],
+     [
+      18,
+      103
+     ]
+    ]
+   }
+  },
+  "Our CNN, always 5 s": {
+   "5 s": {
+    "macro_f1": 0.7283696958088837,
+    "unworn_recall": 0.7899159663865546,
+    "worn_recall": 0.6694214876033058,
+    "accuracy": 0.7291666666666666,
+    "confusion_matrix": [
+     [
+      94,
+      25
+     ],
+     [
+      40,
+      81
+     ]
+    ]
+   },
+   "15 s": {
+    "macro_f1": 0.7999444290080577,
+    "unworn_recall": 0.8235294117647058,
+    "worn_recall": 0.7768595041322314,
+    "accuracy": 0.8,
+    "confusion_matrix": [
+     [
+      98,
+      21
+     ],
+     [
+      27,
+      94
+     ]
+    ]
+   },
+   "30 s": {
+    "macro_f1": 0.7997775305895439,
+    "unworn_recall": 0.8403361344537815,
+    "worn_recall": 0.7603305785123967,
+    "accuracy": 0.8,
+    "confusion_matrix": [
+     [
+      100,
+      19
+     ],
+     [
+      29,
+      92
+     ]
+    ]
+   }
+  }
+ },
+ "whole_recordings_right": {
+  "Our CNN": 8,
+  "Lee's CNN": 9,
+  "Our first model": 8,
+  "Our CNN, always 1 s": 8,
+  "Our CNN, always 5 s": 8
+ },
+ "difference_from_lee": {
+  "low": -0.13520085377613436,
+  "high": 0.0935090852068791,
+  "ours_higher": 0.352
+ },
+ "rounds": [
+  {
+   "left_out": [
+    1,
+    6
+   ],
+   "chosen": [
+    "5 s",
+    200
+   ],
+   "scores_on_other_pairs": {
+    "1 s, 40 rounds": 0.5821845174973489,
+    "1 s, 100 rounds": 0.6515813566375364,
+    "1 s, 200 rounds": 0.6255825457575048,
+    "1 s, 300 rounds": 0.6358405582025046,
+    "5 s, 40 rounds": 0.6238589699997384,
+    "5 s, 100 rounds": 0.6678598293258631,
+    "5 s, 200 rounds": 0.6944789081885856,
+    "5 s, 300 rounds": 0.689555400552843
+   },
+   "result": {
+    "macro_f1": 0.7419530823786142,
+    "unworn_recall": 0.6666666666666666,
+    "worn_recall": 0.8181818181818182,
+    "accuracy": 0.7441860465116279,
+    "confusion_matrix": [
+     [
+      14,
+      7
+     ],
+     [
+      4,
+      18
+     ]
+    ]
+   }
+  },
+  {
+   "left_out": [
+    2,
+    8
+   ],
+   "chosen": [
+    "1 s",
+    200
+   ],
+   "scores_on_other_pairs": {
+    "1 s, 40 rounds": 0.7122989102231447,
+    "1 s, 100 rounds": 0.7451175107580271,
+    "1 s, 200 rounds": 0.7584871269081795,
+    "1 s, 300 rounds": 0.7542204568023834,
+    "5 s, 40 rounds": 0.671396564600448,
+    "5 s, 100 rounds": 0.7087057265806025,
+    "5 s, 200 rounds": 0.7131563153210952,
+    "5 s, 300 rounds": 0.7269116186693148
+   },
+   "result": {
+    "macro_f1": 0.40476190476190477,
+    "unworn_recall": 0.1111111111111111,
+    "worn_recall": 0.8181818181818182,
+    "accuracy": 0.5,
+    "confusion_matrix": [
+     [
+      1,
+      8
+     ],
+     [
+      2,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "left_out": [
+    3,
+    15
+   ],
+   "chosen": [
+    "5 s",
+    100
+   ],
+   "scores_on_other_pairs": {
+    "1 s, 40 rounds": 0.6316758747697975,
+    "1 s, 100 rounds": 0.6542999574137629,
+    "1 s, 200 rounds": 0.6743405395926751,
+    "1 s, 300 rounds": 0.6736210489317367,
+    "5 s, 40 rounds": 0.6583257964023717,
+    "5 s, 100 rounds": 0.6888799678843838,
+    "5 s, 200 rounds": 0.6694711538461539,
+    "5 s, 300 rounds": 0.6697027324592133
+   },
+   "result": {
+    "macro_f1": 0.9742101869761444,
+    "unworn_recall": 0.9583333333333334,
+    "worn_recall": 1.0,
+    "accuracy": 0.975,
+    "confusion_matrix": [
+     [
+      23,
+      1
+     ],
+     [
+      0,
+      16
+     ]
+    ]
+   }
+  },
+  {
+   "left_out": [
+    11,
+    13
+   ],
+   "chosen": [
+    "1 s",
+    100
+   ],
+   "scores_on_other_pairs": {
+    "1 s, 40 rounds": 0.7700845665961945,
+    "1 s, 100 rounds": 0.8008080808080809,
+    "1 s, 200 rounds": 0.7883783783783784,
+    "1 s, 300 rounds": 0.764003797640038,
+    "5 s, 40 rounds": 0.7634223180235451,
+    "5 s, 100 rounds": 0.7938877043354655,
+    "5 s, 200 rounds": 0.7749183006535948,
+    "5 s, 300 rounds": 0.7749183006535948
+   },
+   "result": {
+    "macro_f1": 0.6374492476713638,
+    "unworn_recall": 0.8484848484848485,
+    "worn_recall": 0.45454545454545453,
+    "accuracy": 0.6515151515151515,
+    "confusion_matrix": [
+     [
+      28,
+      5
+     ],
+     [
+      18,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "left_out": [
+    12,
+    14
+   ],
+   "chosen": [
+    "5 s",
+    40
+   ],
+   "scores_on_other_pairs": {
+    "1 s, 40 rounds": 0.7179432548560065,
+    "1 s, 100 rounds": 0.7335785601681555,
+    "1 s, 200 rounds": 0.6772071307300509,
+    "1 s, 300 rounds": 0.6678577809540825,
+    "5 s, 40 rounds": 0.7385372714486638,
+    "5 s, 100 rounds": 0.727724852899972,
+    "5 s, 200 rounds": 0.7266526019690577,
+    "5 s, 300 rounds": 0.7282472753260676
+   },
+   "result": {
+    "macro_f1": 0.7346345514950166,
+    "unworn_recall": 0.59375,
+    "worn_recall": 0.8717948717948718,
+    "accuracy": 0.7464788732394366,
+    "confusion_matrix": [
+     [
+      19,
+      13
+     ],
+     [
+      5,
+      34
+     ]
+    ]
+   }
+  }
+ ],
+ "recordings": [
+  {
+   "experiment": 1,
+   "label": 0,
+   "Our CNN": 0.6666666666666666,
+   "Lee's CNN": 0.23809523809523808,
+   "Our first model": 1.0,
+   "Our CNN, always 1 s": 0.7142857142857143,
+   "Our CNN, always 5 s": 0.6666666666666666
+  },
+  {
+   "experiment": 2,
+   "label": 0,
+   "Our CNN": 0.1111111111111111,
+   "Lee's CNN": 0.7777777777777778,
+   "Our first model": 0.1111111111111111,
+   "Our CNN, always 1 s": 0.1111111111111111,
+   "Our CNN, always 5 s": 1.0
+  },
+  {
+   "experiment": 3,
+   "label": 0,
+   "Our CNN": 0.9583333333333334,
+   "Lee's CNN": 1.0,
+   "Our first model": 0.8333333333333334,
+   "Our CNN, always 1 s": 1.0,
+   "Our CNN, always 5 s": 0.9583333333333334
+  },
+  {
+   "experiment": 6,
+   "label": 1,
+   "Our CNN": 0.8181818181818182,
+   "Lee's CNN": 1.0,
+   "Our first model": 0.4090909090909091,
+   "Our CNN, always 1 s": 0.9090909090909091,
+   "Our CNN, always 5 s": 0.8181818181818182
+  },
+  {
+   "experiment": 8,
+   "label": 1,
+   "Our CNN": 0.8181818181818182,
+   "Lee's CNN": 1.0,
+   "Our first model": 1.0,
+   "Our CNN, always 1 s": 0.8181818181818182,
+   "Our CNN, always 5 s": 0.2727272727272727
+  },
+  {
+   "experiment": 11,
+   "label": 0,
+   "Our CNN": 0.8484848484848485,
+   "Lee's CNN": 0.8484848484848485,
+   "Our first model": 0.8787878787878788,
+   "Our CNN, always 1 s": 0.8484848484848485,
+   "Our CNN, always 5 s": 0.8787878787878788
+  },
+  {
+   "experiment": 12,
+   "label": 0,
+   "Our CNN": 0.59375,
+   "Lee's CNN": 0.5625,
+   "Our first model": 0.625,
+   "Our CNN, always 1 s": 0.5625,
+   "Our CNN, always 5 s": 0.59375
+  },
+  {
+   "experiment": 13,
+   "label": 1,
+   "Our CNN": 0.45454545454545453,
+   "Lee's CNN": 0.48484848484848486,
+   "Our first model": 0.5151515151515151,
+   "Our CNN, always 1 s": 0.45454545454545453,
+   "Our CNN, always 5 s": 0.30303030303030304
+  },
+  {
+   "experiment": 14,
+   "label": 1,
+   "Our CNN": 0.8717948717948718,
+   "Lee's CNN": 0.9743589743589743,
+   "Our first model": 0.9487179487179487,
+   "Our CNN, always 1 s": 0.9230769230769231,
+   "Our CNN, always 5 s": 0.8717948717948718
+  },
+  {
+   "experiment": 15,
+   "label": 1,
+   "Our CNN": 1.0,
+   "Lee's CNN": 0.8125,
+   "Our first model": 0.8125,
+   "Our CNN, always 1 s": 0.8125,
+   "Our CNN, always 5 s": 1.0
+  }
+ ]
+}
