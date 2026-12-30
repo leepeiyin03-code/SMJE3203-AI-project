@@ -1,7 +1,32 @@
-# Our own model, compared with the CNN
+# Our models and tests, compared with the CNN
 
-A second model, trained separately from the team's CNN and tested on exactly the same
-left-out recordings. Nothing in `Program/` or `Results/` is changed.
+Everything here is tested on the same left-out recordings as the team's CNN. Nothing in
+`Program/` or `Results/` is changed, and experiments 10, 17 and 18 were never opened.
+
+## Findings in short
+
+Scores are macro F1, for 5-second answers and for the average of the last 30 seconds.
+
+| Finding | Evidence |
+| --- | --- |
+| **More recordings raise the score** | CNN 0.52 to 0.69 and ANN 0.49 to 0.71, from 2 to 8 recordings |
+| **Different recordings matter more than more data** | Same amount of data: 0.54 from 4 recordings, 0.67 from 8 |
+| **Never use the Z position** | The height ends in .5 (unworn) or .7 (worn) in all 11 development recordings |
+| The CNN and our ANN are about equal | 5 s: 0.76 and 0.78. 30 s: 0.82 and 0.83 |
+| Averaging about 30 s gives steadier answers | CNN 0.76 to 0.82, but 45 s and longer give 0.78 to 0.79 |
+| Report averaged copies, never one CNN | Ten single copies scored 0.46 to 0.78 |
+| Current and power are the right inputs | No other group of columns gives a clear gain |
+
+**Tried, with no clear gain:** a bigger CNN, combining the CNN and ANN, unfinished runs 4, 5, 7
+and 16, comparing with a normal recording, comparing the same point on the path, and five other
+ways to train the CNN.
+
+These recordings have now been used for many tests, so treat small differences as luck. Only the
+final test on 10, 17 and 18 can confirm a result.
+
+An early trial on a second dataset is in [`New_dataset_trial`](../New_dataset_trial/README.md).
+
+## Our first model
 
 ```powershell
 python -m pip install "numpy>=1.26,<3" scikit-learn
@@ -9,16 +34,16 @@ python Program/prepare_clean_dataset.py --window-samples 10 --output Dataset/cle
 python Our_model/train_our_model.py
 ```
 
-Run the tests from inside `Our_model` with `python -m unittest test_our_model`.
+Run the tests from inside `Our_model` with `python -m unittest`.
 
-## How it works
+### How it works
 
 Each one-second window becomes 36 numbers: the mean, spread, RMS and range of nine current
 and power signals. Four of the five candidates average these over the last five seconds
 before scoring. For each left-out pair, the candidate with the best macro F1 on the other
 four pairs is used. The rules were fixed before any score was seen.
 
-## Result, 240 five-second answers
+### Result, 240 five-second answers
 
 | Model | Macro F1 | Unworn found | Worn found |
 | --- | ---: | ---: | ---: |
@@ -32,7 +57,7 @@ misses less wear. They fail on different recordings: ours on 2 and 6, the CNN on
 On single one-second windows ours scores 0.706 and the CNN 0.672, but this is not a fair
 comparison: ours may use up to five seconds of readings there, and the CNN one.
 
-## Each candidate alone
+### Each candidate alone
 
 | Candidate | Macro F1 |
 | --- | ---: |
@@ -45,7 +70,7 @@ comparison: ours may use up to five seconds of readings there, and the CNN one.
 For information only. Quoting 0.775 as our result would be picking the winner after seeing
 the scores.
 
-## Limits
+### Limits
 
 - Ten recordings were scored, and both models were developed on them. This is not a final test.
 - Experiments 10, 17 and 18 were not opened.
