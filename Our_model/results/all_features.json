@@ -1,0 +1,678 @@
+{
+ "columns": [
+  {
+   "column": "X1_ActualPosition",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 151.71496853376283,
+   "worn": 151.5466005775283
+  },
+  {
+   "column": "X1_ActualVelocity",
+   "constant": false,
+   "pairs_same_direction": 5,
+   "splits_all_recordings": false,
+   "unworn": -0.8048314543068482,
+   "worn": -0.546290251219268
+  },
+  {
+   "column": "X1_ActualAcceleration",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": -6.985126946134575,
+   "worn": 1.1200013980422376
+  },
+  {
+   "column": "X1_CommandPosition",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 151.7094890837509,
+   "worn": 151.5398300911494
+  },
+  {
+   "column": "X1_CommandVelocity",
+   "constant": false,
+   "pairs_same_direction": 5,
+   "splits_all_recordings": false,
+   "unworn": -0.8173263430723099,
+   "worn": -0.5545975390529109
+  },
+  {
+   "column": "X1_CommandAcceleration",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": -0.28284542693032644,
+   "worn": -3.531270589138105
+  },
+  {
+   "column": "X1_CurrentFeedback",
+   "constant": false,
+   "pairs_same_direction": 5,
+   "splits_all_recordings": false,
+   "unworn": -0.42020124782718915,
+   "worn": -0.21755194975212785
+  },
+  {
+   "column": "X1_DCBusVoltage",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.08186529655810068,
+   "worn": 0.0834700625240616
+  },
+  {
+   "column": "X1_OutputCurrent",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 326.2331579575281,
+   "worn": 325.5780488856942
+  },
+  {
+   "column": "X1_OutputVoltage",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 10.925952817943212,
+   "worn": 11.858215127338063
+  },
+  {
+   "column": "X1_OutputPower",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.0009682349994928119,
+   "worn": 0.0011524798994826545
+  },
+  {
+   "column": "Y1_ActualPosition",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 87.03114122524457,
+   "worn": 87.53292390067601
+  },
+  {
+   "column": "Y1_ActualVelocity",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.13893892120019083,
+   "worn": 0.1093853478152176
+  },
+  {
+   "column": "Y1_ActualAcceleration",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": -0.24662300912670032,
+   "worn": 4.461829949498857
+  },
+  {
+   "column": "Y1_CommandPosition",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 87.03234639704128,
+   "worn": 87.53198864296377
+  },
+  {
+   "column": "Y1_CommandVelocity",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.18152445837051417,
+   "worn": 0.1336077458240871
+  },
+  {
+   "column": "Y1_CommandAcceleration",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 7.5000850674481025,
+   "worn": 4.517704369100888
+  },
+  {
+   "column": "Y1_CurrentFeedback",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.12294726163251606,
+   "worn": -0.2177747615631367
+  },
+  {
+   "column": "Y1_DCBusVoltage",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.08062590803209259,
+   "worn": 0.08087787840183337
+  },
+  {
+   "column": "Y1_OutputCurrent",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 324.8666972381294,
+   "worn": 324.32244860156123
+  },
+  {
+   "column": "Y1_OutputVoltage",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 9.208935990068003,
+   "worn": 9.479932381986236
+  },
+  {
+   "column": "Y1_OutputPower",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.0007909238855964403,
+   "worn": 0.0008730694362933991
+  },
+  {
+   "column": "Z1_ActualPosition",
+   "constant": false,
+   "pairs_same_direction": 5,
+   "splits_all_recordings": true,
+   "unworn": 28.680817555476022,
+   "worn": 28.911638818837304
+  },
+  {
+   "column": "Z1_ActualVelocity",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": -0.22608784747077074,
+   "worn": -0.43395661033366917
+  },
+  {
+   "column": "Z1_ActualAcceleration",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 1.59522520728943,
+   "worn": 1.0993566795644107
+  },
+  {
+   "column": "Z1_CommandPosition",
+   "constant": false,
+   "pairs_same_direction": 5,
+   "splits_all_recordings": true,
+   "unworn": 28.678740097828683,
+   "worn": 28.90857123282854
+  },
+  {
+   "column": "Z1_CommandVelocity",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": -0.20592579336673827,
+   "worn": -0.42110265041234785
+  },
+  {
+   "column": "Z1_CommandAcceleration",
+   "constant": false,
+   "pairs_same_direction": 2,
+   "splits_all_recordings": false,
+   "unworn": 1.875,
+   "worn": 1.6154745364812593
+  },
+  {
+   "column": "Z1_CurrentFeedback",
+   "constant": true,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 0.0,
+   "worn": 0.0
+  },
+  {
+   "column": "Z1_DCBusVoltage",
+   "constant": true,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 0.0,
+   "worn": 0.0
+  },
+  {
+   "column": "Z1_OutputCurrent",
+   "constant": true,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 0.0,
+   "worn": 0.0
+  },
+  {
+   "column": "Z1_OutputVoltage",
+   "constant": true,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 0.0,
+   "worn": 0.0
+  },
+  {
+   "column": "S1_ActualPosition",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 215.8086745958601,
+   "worn": 27.98365278320435
+  },
+  {
+   "column": "S1_ActualVelocity",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 53.33011754354569,
+   "worn": 53.32737083265738
+  },
+  {
+   "column": "S1_ActualAcceleration",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 0.4712928396414936,
+   "worn": -0.8051727647122604
+  },
+  {
+   "column": "S1_CommandPosition",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 216.2952370576831,
+   "worn": 28.43230844498038
+  },
+  {
+   "column": "S1_CommandVelocity",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 53.29543881233595,
+   "worn": 53.294727069674714
+  },
+  {
+   "column": "S1_CommandAcceleration",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 0.06807741892272937,
+   "worn": 0.152979306917524
+  },
+  {
+   "column": "S1_CurrentFeedback",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 20.96222193539728,
+   "worn": 20.984326564842153
+  },
+  {
+   "column": "S1_DCBusVoltage",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 0.9207886375566693,
+   "worn": 0.924877019890562
+  },
+  {
+   "column": "S1_OutputCurrent",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 320.2656934502505,
+   "worn": 319.7712962978123
+  },
+  {
+   "column": "S1_OutputVoltage",
+   "constant": false,
+   "pairs_same_direction": 3,
+   "splits_all_recordings": false,
+   "unworn": 118.10766419112383,
+   "worn": 117.98658109353234
+  },
+  {
+   "column": "S1_OutputPower",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 0.17660304566332619,
+   "worn": 0.17721222717846666
+  },
+  {
+   "column": "S1_SystemInertia",
+   "constant": true,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 12.0,
+   "worn": 12.0
+  },
+  {
+   "column": "M1_CURRENT_PROGRAM_NUMBER",
+   "constant": true,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 1.0,
+   "worn": 1.0
+  },
+  {
+   "column": "M1_sequence_number",
+   "constant": false,
+   "pairs_same_direction": 4,
+   "splits_all_recordings": false,
+   "unworn": 64.01670976497255,
+   "worn": 65.8099478783336
+  },
+  {
+   "column": "M1_CURRENT_FEEDRATE",
+   "constant": false,
+   "pairs_same_direction": 0,
+   "splits_all_recordings": false,
+   "unworn": 7.6,
+   "worn": 8.833333333333334
+  }
+ ],
+ "other_columns": [
+  "X1_DCBusVoltage",
+  "X1_OutputVoltage",
+  "Y1_DCBusVoltage",
+  "Y1_OutputVoltage",
+  "Z1_DCBusVoltage",
+  "Z1_OutputVoltage",
+  "S1_ActualPosition",
+  "S1_CommandPosition",
+  "S1_DCBusVoltage",
+  "S1_OutputVoltage",
+  "S1_SystemInertia",
+  "M1_CURRENT_PROGRAM_NUMBER",
+  "M1_sequence_number",
+  "M1_CURRENT_FEEDRATE"
+ ],
+ "groups": {
+  "Current and power (what we use)": {
+   "inputs": 36,
+   "5": {
+    "macro_f1": 0.774937482634065,
+    "unworn_recall": 0.7647058823529411,
+    "worn_recall": 0.7851239669421488,
+    "accuracy": 0.775,
+    "confusion_matrix": [
+     [
+      91,
+      28
+     ],
+     [
+      26,
+      95
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8329156223893066,
+    "unworn_recall": 0.7899159663865546,
+    "worn_recall": 0.8760330578512396,
+    "accuracy": 0.8333333333333334,
+    "confusion_matrix": [
+     [
+      94,
+      25
+     ],
+     [
+      15,
+      106
+     ]
+    ]
+   }
+  },
+  "+ speed, acceleration, tracking error": {
+   "inputs": 116,
+   "5": {
+    "macro_f1": 0.7150639011104127,
+    "unworn_recall": 0.6470588235294118,
+    "worn_recall": 0.7851239669421488,
+    "accuracy": 0.7166666666666667,
+    "confusion_matrix": [
+     [
+      77,
+      42
+     ],
+     [
+      26,
+      95
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.7367275513224565,
+    "unworn_recall": 0.6890756302521008,
+    "worn_recall": 0.7851239669421488,
+    "accuracy": 0.7375,
+    "confusion_matrix": [
+     [
+      82,
+      37
+     ],
+     [
+      26,
+      95
+     ]
+    ]
+   }
+  },
+  "+ Z motor current": {
+   "inputs": 44,
+   "5": {
+    "macro_f1": 0.7748592870544091,
+    "unworn_recall": 0.7563025210084033,
+    "worn_recall": 0.7933884297520661,
+    "accuracy": 0.775,
+    "confusion_matrix": [
+     [
+      90,
+      29
+     ],
+     [
+      25,
+      96
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8411260539335238,
+    "unworn_recall": 0.7899159663865546,
+    "worn_recall": 0.8925619834710744,
+    "accuracy": 0.8416666666666667,
+    "confusion_matrix": [
+     [
+      94,
+      25
+     ],
+     [
+      13,
+      108
+     ]
+    ]
+   }
+  },
+  "+ feed rate and clamp pressure": {
+   "inputs": 38,
+   "5": {
+    "macro_f1": 0.7583333333333333,
+    "unworn_recall": 0.7647058823529411,
+    "worn_recall": 0.7520661157024794,
+    "accuracy": 0.7583333333333333,
+    "confusion_matrix": [
+     [
+      91,
+      28
+     ],
+     [
+      30,
+      91
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.7416487256059449,
+    "unworn_recall": 0.7563025210084033,
+    "worn_recall": 0.7272727272727273,
+    "accuracy": 0.7416666666666667,
+    "confusion_matrix": [
+     [
+      90,
+      29
+     ],
+     [
+      33,
+      88
+     ]
+    ]
+   }
+  },
+  "+ voltage, program and other columns": {
+   "inputs": 50,
+   "5": {
+    "macro_f1": 0.8,
+    "unworn_recall": 0.8067226890756303,
+    "worn_recall": 0.7933884297520661,
+    "accuracy": 0.8,
+    "confusion_matrix": [
+     [
+      96,
+      23
+     ],
+     [
+      25,
+      96
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8374294398610508,
+    "unworn_recall": 0.865546218487395,
+    "worn_recall": 0.8099173553719008,
+    "accuracy": 0.8375,
+    "confusion_matrix": [
+     [
+      103,
+      16
+     ],
+     [
+      23,
+      98
+     ]
+    ]
+   }
+  },
+  "Only speed, acceleration, tracking error": {
+   "inputs": 80,
+   "5": {
+    "macro_f1": 0.5568253083408822,
+    "unworn_recall": 0.5042016806722689,
+    "worn_recall": 0.6115702479338843,
+    "accuracy": 0.5583333333333333,
+    "confusion_matrix": [
+     [
+      60,
+      59
+     ],
+     [
+      47,
+      74
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.6289789895298995,
+    "unworn_recall": 0.5294117647058824,
+    "worn_recall": 0.7355371900826446,
+    "accuracy": 0.6333333333333333,
+    "confusion_matrix": [
+     [
+      63,
+      56
+     ],
+     [
+      32,
+      89
+     ]
+    ]
+   }
+  },
+  "Only X and Y position": {
+   "inputs": 4,
+   "5": {
+    "macro_f1": 0.4739110070257611,
+    "unworn_recall": 0.24369747899159663,
+    "worn_recall": 0.7768595041322314,
+    "accuracy": 0.5125,
+    "confusion_matrix": [
+     [
+      29,
+      90
+     ],
+     [
+      27,
+      94
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.4750978436037142,
+    "unworn_recall": 0.2184873949579832,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.525,
+    "confusion_matrix": [
+     [
+      26,
+      93
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   }
+  },
+  "Only cutting height (Z position)": {
+   "inputs": 2,
+   "5": {
+    "macro_f1": 0.5433124077466166,
+    "unworn_recall": 0.40336134453781514,
+    "worn_recall": 0.7024793388429752,
+    "accuracy": 0.5541666666666667,
+    "confusion_matrix": [
+     [
+      48,
+      71
+     ],
+     [
+      36,
+      85
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.6437704536919473,
+    "unworn_recall": 0.48739495798319327,
+    "worn_recall": 0.8181818181818182,
+    "accuracy": 0.6541666666666667,
+    "confusion_matrix": [
+     [
+      58,
+      61
+     ],
+     [
+      22,
+      99
+     ]
+    ]
+   }
+  }
+ }
+}

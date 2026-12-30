@@ -113,3 +113,34 @@ look, which averaged the CNN with our first model (a different candidate each ro
 at 30 s. That gain did not repeat with a fixed ANN, so do not quote it.
 
 The CNN's 0.815 at 30 s is also a peak: 45 s and longer give 0.78 to 0.79.
+
+## Warning: the cutting height gives the answer away
+
+In all 11 development recordings, the recorded height (`Z1_ActualPosition`) ends in .5 for the
+unworn tool and .7 for the worn tool, for 94% to 98% of readings. That looks like how each tool
+was set up on the machine, not a sign of wear. **Never use a Z position as a model input.** None
+of our models or the team's CNN use it.
+
+## Comparing the same point on the path
+
+`python Our_model/path_correction.py` removes the usual pattern of the S-shaped path from every
+signal. Macro F1 stayed the same: 0.771 before and 0.762 after (5 s). Position explains 61% to
+70% of the X and Y current feedback, but almost none of the spindle power.
+
+## Do the columns we leave out help?
+
+`python Our_model/all_features.py` gives groups of columns to the same fixed ANN.
+
+| Inputs | Count | Macro F1, 5 s | 30 s |
+| --- | ---: | ---: | ---: |
+| Current and power (used) | 36 | 0.775 | 0.833 |
+| + speed, acceleration, tracking error | 116 | 0.715 | 0.737 |
+| + Z motor current | 44 | 0.775 | 0.841 |
+| + feed rate and clamp pressure | 38 | 0.758 | 0.742 |
+| + voltage, program and other columns | 50 | 0.800 | 0.837 |
+| Only speed, acceleration, tracking error | 80 | 0.557 | 0.629 |
+| Only X and Y position | 4 | 0.474 | 0.475 |
+| Only average cutting height | 2 | 0.543 | 0.644 |
+
+Six of the 47 columns never change. No other group gives a clear gain: the largest, 0.025 at 5 s,
+disappears at 30 s. The ANN misses the height shortcut only because averaging hides the decimal.

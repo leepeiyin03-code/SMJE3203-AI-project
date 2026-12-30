@@ -1,0 +1,134 @@
+{
+ "scores": {
+  "ANN": {
+   "5": {
+    "macro_f1": 0.7707338254450716,
+    "unworn_recall": 0.7563025210084033,
+    "worn_recall": 0.7851239669421488,
+    "accuracy": 0.7708333333333334,
+    "confusion_matrix": [
+     [
+      90,
+      29
+     ],
+     [
+      26,
+      95
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8329156223893066,
+    "unworn_recall": 0.7899159663865546,
+    "worn_recall": 0.8760330578512396,
+    "accuracy": 0.8333333333333334,
+    "confusion_matrix": [
+     [
+      94,
+      25
+     ],
+     [
+      15,
+      106
+     ]
+    ]
+   }
+  },
+  "ANN, path removed": {
+   "5": {
+    "macro_f1": 0.7623968736430742,
+    "unworn_recall": 0.7478991596638656,
+    "worn_recall": 0.7768595041322314,
+    "accuracy": 0.7625,
+    "confusion_matrix": [
+     [
+      89,
+      30
+     ],
+     [
+      27,
+      94
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.824805339265851,
+    "unworn_recall": 0.7983193277310925,
+    "worn_recall": 0.8512396694214877,
+    "accuracy": 0.825,
+    "confusion_matrix": [
+     [
+      95,
+      24
+     ],
+     [
+      18,
+      103
+     ]
+    ]
+   }
+  }
+ },
+ "removed_minus_before": {
+  "low": -0.03184311863391587,
+  "high": 0.024721938460240785,
+  "ours_higher": 0.3184
+ },
+ "cutting_height": {
+  "1": {
+   "worn": 0,
+   "usual_decimal": 0.5,
+   "share": 0.9666666666666667
+  },
+  "2": {
+   "worn": 0,
+   "usual_decimal": 0.5,
+   "share": 0.975
+  },
+  "3": {
+   "worn": 0,
+   "usual_decimal": 0.5,
+   "share": 0.9818181818181818
+  },
+  "6": {
+   "worn": 1,
+   "usual_decimal": 0.7,
+   "share": 0.9653846153846154
+  },
+  "8": {
+   "worn": 1,
+   "usual_decimal": 0.7,
+   "share": 0.9428571428571428
+  },
+  "9": {
+   "worn": 1,
+   "usual_decimal": 0.7,
+   "share": 0.9588235294117647
+  },
+  "11": {
+   "worn": 0,
+   "usual_decimal": 0.5,
+   "share": 0.9724409448818898
+  },
+  "12": {
+   "worn": 0,
+   "usual_decimal": 0.5,
+   "share": 0.947244094488189
+  },
+  "13": {
+   "worn": 1,
+   "usual_decimal": 0.7,
+   "share": 0.9608
+  },
+  "14": {
+   "worn": 1,
+   "usual_decimal": 0.7,
+   "share": 0.9621621621621622
+  },
+  "15": {
+   "worn": 1,
+   "usual_decimal": 0.7,
+   "share": 0.9448979591836735
+  }
+ }
+}
