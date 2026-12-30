@@ -1,22 +1,23 @@
 # CNC tool wear detection: Leaky ReLU CNN
 
-The **current best recorded five-second monitoring candidate** is the nine-signal
-CNN with **Leaky ReLU slope 0.01 and mean pooling**. The original ReLU CNN remains
-as a reference. Both are development models, not independently validated deployment
-models. Discarded experiments are summarized in `Results/experiment_history.json`.
+The selected **Leaky ReLU CNN with alpha 3.0** checks for tool wear every
+five seconds. It averages available five-second scores over the last 30 seconds
+of the same run. It delivered **0.8365 macro F1** on 240 scored development updates.
+The project target is 0.85. The labels describe tool condition throughout a run,
+so this evaluation cannot measure how quickly the system detects a new wear event.
 
 ## Saved model and results
 
-- `Results/best_model.json`: selected recipe, input shape, metrics and limitations.
-- `Results/leaky_relu_cnn/reference/`: selected saved fold models, scalers, scores,
-  monitoring updates, metrics and comparison with ReLU.
-- `Results/original_cnn/reference/`: unchanged original ReLU baseline.
-- `Results/experiment_history.json`: compact record of discontinued experiments.
+- [Model settings and metrics](Results/best_model.json)
+- [Selected fold weights, scalers and predictions](Results/leaky_relu_cnn/selected/)
+- [30-second report](Results/leaky_relu_cnn/selected/monitoring_30s/comparison.json) and [decisions](Results/leaky_relu_cnn/selected/monitoring_30s/updates.csv)
+- [Fixed alpha comparison](Results/leaky_relu_cnn/alpha_summary.csv) and [inner fold selection](Results/leaky_relu_cnn/inner_selection.json)
+- Earlier references under `Results/leaky_relu_cnn/reference` (alpha 0.1) and `Results/original_cnn/reference` (ReLU).
+- [Discontinued experiments](Results/experiment_history.json)
 
-The selected reference comes from grouped run `20261230T105442507770Z`. Its five
-fold model files and all 849 window predictions are preserved without retraining.
-Each fold contains three seed members. These are **five held-out-fold ensembles**,
-not one model fitted to all development runs.
+Each of five saved files represents a different held-out pair. Each contains three
+networks and the scaler fitted for that fold. These weights reproduce development
+predictions. A single deployment ensemble still needs to be fitted and validated.
 
 ## Architecture and inputs
 
@@ -34,29 +35,32 @@ training samples in that fold; saved means/scales are reused for prediction.
 Three seed scores (7,21,42) are averaged. Score >= 0.50 means Worn. Scores are not
 established calibrated probabilities.
 
-Recipe: Adam learning rate 0.003, batch size 64, alpha 0.1, equal class weights,
+Recipe: Adam learning rate 0.003, batch size 64, alpha 3.0, equal class weights,
 Leaky ReLU negative slope 0.01, mean pooling. Stage, feed rate, clamp pressure and
 identifiers are not direct inputs. Stage is used to construct valid windows.
 
 ## Recorded performance
 
-All monitoring rows below use the same 240 scored five-second development updates.
+All rows use the same 240 scored updates from ten development experiments.
 
-| Model | Accuracy | Balanced accuracy | Macro F1 | Unworn recall | Worn recall | False alarms | Missed Worn |
+| CNN | History | Accuracy | Macro F1 | Unworn recall | Worn recall | False alarms | Missed Worn |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Original ReLU | 75.8% | 75.8% | 0.757 | 68.9% | 82.6% | 37 | 21 |
-| Selected Leaky ReLU | **77.5%** | **77.4%** | **0.774** | **70.6%** | **84.3%** | **35** | **19** |
+| Leaky ReLU, alpha 3.0 | 5 s | 77.50% | 0.7742 | 72.3% | 82.6% | 33 | 21 |
+| Leaky ReLU, alpha 0.1 | 30 s | 83.33% | 0.8319 | 74.8% | 91.7% | 30 | 10 |
+| **Leaky ReLU, alpha 3.0** | **30 s** | **83.75%** | **0.8365** | **76.5%** | **90.9%** | **28** | **11** |
 
-Leaky ReLU corrected five decisions and spoiled one: four more correct updates.
-Coverage is unchanged: 240/262 active intervals (91.6%), with 22 abstentions.
-Experiment 13 remains difficult: 17 missed Worn updates out of 33 for both models.
-This small gain on repeatedly examined development data is not proof of better
-performance on new machines or runs.
+Alpha 3.0 had the highest recorded 30-second macro F1 among six fixed settings.
+It made one more correct decision than alpha 0.1 overall. Experiment 13 accounted
+for nine of its eleven missed Worn updates. The same development runs were used
+repeatedly for tuning, so this small difference could be chance.
 
-On the 849 individual one-second outer windows, Leaky ReLU has accuracy 66.8%,
-balanced accuracy 66.8%, macro F1 0.667, Unworn recall 60.5% and Worn recall 73.2%.
-The original ReLU window macro F1 is 0.672. Window and monitoring results describe
-different observations; monitoring output drove the current selection.
+The CNN scored 240 of 262 active intervals (91.6% coverage). It skipped 22 without
+a valid current window. Each scored update averages up to six available five-second
+scores from the preceding 30 seconds, including the current score. Only 131 updates
+had all six. This smoothing can delay a warning when tool condition changes.
+
+Across the 849 individual one-second windows, alpha 3.0 reached 69.5% accuracy
+and 0.6940 macro F1. The monitoring scores above measure decisions after averaging.
 
 ## Run manually
 
@@ -71,16 +75,17 @@ python Program\train_leaky_cnn.py --run
 ```
 
 Training saves new timestamped outputs under `Results/leaky_relu_cnn/grouped_runs`.
-The selected `reference` is never overwritten. Inside `Program`, omit `Program\`.
+Saved weights under `selected` stay separate. Inside `Program`, omit `Program\`.
 
 Saved monitoring evaluation (no training):
 
 ```powershell
 python Program\evaluate_cnn_updates.py
 python Program\compare_cnn_updates.py
+python Program\compare_cnn_lookback.py --run
 ```
 
-Both default to the selected Leaky ReLU reference; the comparison uses the original
+All three default to the selected Leaky ReLU scores; the comparison uses the original
 ReLU reference. To evaluate a new run, pass its exact directory with `--results`
 to the evaluator, then pass the evaluator output with `--candidate` to the comparison.
 `train_temporal_cnn.py --train` also defaults to Leaky ReLU, but performs a separate

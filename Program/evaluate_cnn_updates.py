@@ -79,6 +79,6 @@ def main(folder):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--results',type=Path,default=ROOT/'Results/leaky_relu_cnn/reference')
+    parser.add_argument('--results',type=Path,default=ROOT/'Results/leaky_relu_cnn/selected')
     args=parser.parse_args()
     main(args.results.resolve())

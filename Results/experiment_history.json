@@ -1,5 +1,5 @@
 {
-  "purpose": "Compact history of removed exploratory models. Current best monitoring candidate: mean-only Leaky ReLU CNN, slope 0.01.",
+  "purpose": "Development experiment log. The current selection is documented in best_model.json.",
   "experiments": [
     {
       "source": "Results/window_duration_audit/20261229T122954700746Z/comparison.json",
@@ -5970,6 +5970,98 @@
           "negative_slope": 0.05
         }
       ]
+    },
+    {
+      "source": "Results/leaky_relu_cnn/stage_reset/20261230T153246014119Z",
+      "experiment": "Reset history on stage changes",
+      "metrics_30s": {
+        "confusion_matrix": [
+          [
+            88,
+            31
+          ],
+          [
+            20,
+            101
+          ]
+        ],
+        "windows": 240,
+        "accuracy": 0.7875,
+        "unworn_recall": 0.7394957983193278,
+        "worn_recall": 0.8347107438016529,
+        "balanced_accuracy": 0.7871032710604904,
+        "macro_f1": 0.7868746844038934
+      },
+      "decision": "Removed. Lower macro F1 than the alpha 0.1 reference."
+    },
+    {
+      "source": "Results/leaky_relu_cnn/window_mean/20261230T153603721277Z",
+      "experiment": "Equal weighting of individual windows",
+      "metrics_30s": {
+        "confusion_matrix": [
+          [
+            90,
+            29
+          ],
+          [
+            17,
+            104
+          ]
+        ],
+        "windows": 240,
+        "accuracy": 0.8083333333333333,
+        "unworn_recall": 0.7563025210084033,
+        "worn_recall": 0.859504132231405,
+        "balanced_accuracy": 0.8079033266199042,
+        "macro_f1": 0.807678907393213
+      },
+      "decision": "Removed. Lower macro F1 than the alpha 0.1 reference."
+    },
+    {
+      "source": "Results/leaky_relu_cnn/lookback_comparisons/20261230T154000203742Z",
+      "experiment": "Select epochs by monitoring macro F1",
+      "metrics_30s": {
+        "confusion_matrix": [
+          [
+            90,
+            29
+          ],
+          [
+            18,
+            103
+          ]
+        ],
+        "windows": 240,
+        "accuracy": 0.8041666666666667,
+        "unworn_recall": 0.7563025210084033,
+        "worn_recall": 0.8512396694214877,
+        "balanced_accuracy": 0.8037710952149455,
+        "macro_f1": 0.8035903954310389
+      },
+      "decision": "Removed. Lower macro F1 than the alpha 0.1 reference."
+    },
+    {
+      "source": "Results/leaky_relu_cnn/lookback_comparisons/20261230T154442161818Z",
+      "experiment": "Additional signal differences",
+      "metrics_30s": {
+        "confusion_matrix": [
+          [
+            85,
+            34
+          ],
+          [
+            30,
+            91
+          ]
+        ],
+        "windows": 240,
+        "accuracy": 0.7333333333333333,
+        "unworn_recall": 0.7142857142857143,
+        "worn_recall": 0.7520661157024794,
+        "balanced_accuracy": 0.7331759149940968,
+        "macro_f1": 0.7331665624348551
+      },
+      "decision": "Removed. Lower macro F1 than the alpha 0.1 reference."
     }
   ]
 }

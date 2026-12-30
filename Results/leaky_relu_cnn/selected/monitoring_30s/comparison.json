@@ -1,0 +1,457 @@
+{
+  "source_folder": "Results/leaky_relu_cnn/selected",
+  "settings": {
+    "threshold": 0.5,
+    "update_seconds": 5.0,
+    "trailing_history_seconds": 30.0,
+    "rule": "Equal-weight mean of available scored active 5s updates in (tick-30,tick]."
+  },
+  "coverage": {
+    "scheduled_updates": 339,
+    "active_updates": 262,
+    "matched_scored_updates": 240,
+    "active_abstentions": 22,
+    "active_coverage": 0.916030534351145
+  },
+  "metrics": {
+    "5s": {
+      "confusion_matrix": [
+        [
+          86,
+          33
+        ],
+        [
+          21,
+          100
+        ]
+      ],
+      "windows": 240,
+      "accuracy": 0.775,
+      "unworn_recall": 0.7226890756302521,
+      "worn_recall": 0.8264462809917356,
+      "balanced_accuracy": 0.7745676783109938,
+      "macro_f1": 0.7742317608529022
+    },
+    "30s": {
+      "confusion_matrix": [
+        [
+          91,
+          28
+        ],
+        [
+          11,
+          110
+        ]
+      ],
+      "windows": 240,
+      "accuracy": 0.8375,
+      "unworn_recall": 0.7647058823529411,
+      "worn_recall": 0.9090909090909091,
+      "balanced_accuracy": 0.8368983957219251,
+      "macro_f1": 0.8364751305927776
+    }
+  },
+  "changes": {
+    "became_correct": 28,
+    "became_incorrect": 13
+  },
+  "history_support": {
+    "six_contributing_updates": 131,
+    "fewer_than_six": 109
+  },
+  "per_experiment": {
+    "1": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            11,
+            10
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 21,
+        "accuracy": 0.5238095238095238,
+        "unworn_recall": 0.5238095238095238,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            12,
+            9
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 21,
+        "accuracy": 0.5714285714285714,
+        "unworn_recall": 0.5714285714285714,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "2": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            7,
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 9,
+        "accuracy": 0.7777777777777778,
+        "unworn_recall": 0.7777777777777778,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            9,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 9,
+        "accuracy": 1.0,
+        "unworn_recall": 1.0,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "3": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            24,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 24,
+        "accuracy": 1.0,
+        "unworn_recall": 1.0,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            24,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 24,
+        "accuracy": 1.0,
+        "unworn_recall": 1.0,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "6": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            22
+          ]
+        ],
+        "windows": 22,
+        "accuracy": 1.0,
+        "unworn_recall": null,
+        "worn_recall": 1.0,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            22
+          ]
+        ],
+        "windows": 22,
+        "accuracy": 1.0,
+        "unworn_recall": null,
+        "worn_recall": 1.0,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "8": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            11
+          ]
+        ],
+        "windows": 11,
+        "accuracy": 1.0,
+        "unworn_recall": null,
+        "worn_recall": 1.0,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            11
+          ]
+        ],
+        "windows": 11,
+        "accuracy": 1.0,
+        "unworn_recall": null,
+        "worn_recall": 1.0,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "11": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            27,
+            6
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 33,
+        "accuracy": 0.8181818181818182,
+        "unworn_recall": 0.8181818181818182,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            30,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 33,
+        "accuracy": 0.9090909090909091,
+        "unworn_recall": 0.9090909090909091,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "12": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            17,
+            15
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 32,
+        "accuracy": 0.53125,
+        "unworn_recall": 0.53125,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            16,
+            16
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "windows": 32,
+        "accuracy": 0.5,
+        "unworn_recall": 0.5,
+        "worn_recall": null,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "13": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            17,
+            16
+          ]
+        ],
+        "windows": 33,
+        "accuracy": 0.48484848484848486,
+        "unworn_recall": null,
+        "worn_recall": 0.48484848484848486,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            9,
+            24
+          ]
+        ],
+        "windows": 33,
+        "accuracy": 0.7272727272727273,
+        "unworn_recall": null,
+        "worn_recall": 0.7272727272727273,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "14": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            38
+          ]
+        ],
+        "windows": 39,
+        "accuracy": 0.9743589743589743,
+        "unworn_recall": null,
+        "worn_recall": 0.9743589743589743,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            39
+          ]
+        ],
+        "windows": 39,
+        "accuracy": 1.0,
+        "unworn_recall": null,
+        "worn_recall": 1.0,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    },
+    "15": {
+      "5s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            13
+          ]
+        ],
+        "windows": 16,
+        "accuracy": 0.8125,
+        "unworn_recall": null,
+        "worn_recall": 0.8125,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      },
+      "30s": {
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            14
+          ]
+        ],
+        "windows": 16,
+        "accuracy": 0.875,
+        "unworn_recall": null,
+        "worn_recall": 0.875,
+        "balanced_accuracy": null,
+        "macro_f1": null
+      }
+    }
+  },
+  "source_hashes": {
+    "Results/leaky_relu_cnn/selected/updates.csv": "c720d5c155a96c1da431b4ebc8bc5b6c293cda7dc4c00464e4db54f74429c5c0",
+    "Results/leaky_relu_cnn/selected/metrics.json": "0cafd4f672f5a683be1bcb12a456b8f2b6c1b9d5be17546357444281230cd5a7"
+  },
+  "notes": [
+    "Same scored active ticks and unchanged .50 threshold; no new availability claimed.",
+    "No future scores or crossing experiments. Missing current scores continue to abstain.",
+    "Early run/gap histories may contain fewer than six updates; support is recorded.",
+    "History can span stages and gaps within 30s; no interpolation or gap reset is applied.",
+    "Longer history may delay changes. Fixed-condition recordings cannot measure true onset detection delay.",
+    "These are update-level developmental results; correlated updates and repeated comparisons limit independent evidence.",
+    "No training, test data, weight search or threshold adjustment."
+  ]
+}

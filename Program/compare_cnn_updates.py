@@ -101,7 +101,7 @@ def main(candidate_folder):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--candidate',type=Path,default=ROOT/'Results/leaky_relu_cnn/reference')
+    parser.add_argument('--candidate',type=Path,default=ROOT/'Results/leaky_relu_cnn/selected')
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
     if args.check:

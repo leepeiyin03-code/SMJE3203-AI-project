@@ -8,7 +8,7 @@ import numpy as np
 import compare_cnn as grouped
 from train_temporal_cnn import TemporalCNN
 
-# EDIT HERE. Fixed original recipe except for the hidden activation.
+# Grouped monitoring recipe. Alpha controls L2 regularization.
 SETTINGS = {
     'dataset': 'cleaned_10', 'seeds': [7, 21, 42],
     'epoch_candidates': [40, 100, 200, 300],
@@ -16,7 +16,7 @@ SETTINGS = {
     'output': 'Results/leaky_relu_cnn/grouped_runs',
 }
 RECIPE = {
-    'learning_rate': .003, 'alpha': .1,
+    'learning_rate': .003, 'alpha': 3.0,
     'filters': 4, 'kernel_size': 3,
     'activation': 'leaky_relu', 'negative_slope': .01,
 }

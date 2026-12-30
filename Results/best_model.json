@@ -1,7 +1,7 @@
 {
-  "status": "Current best recorded monitoring development candidate; not a final deployment model or independent test winner.",
+  "status": "Highest recorded 30s development macro F1 among fixed alphas. Repeated tuning on ten development experiments.",
   "model": "nine-signal 1D CNN, Leaky ReLU slope 0.01, mean pooling, sigmoid",
-  "reference_folder": "Results/leaky_relu_cnn/reference",
+  "reference_folder": "Results/leaky_relu_cnn/selected",
   "relu_baseline_folder": "Results/original_cnn/reference",
   "input_shape": [
     10,
@@ -27,7 +27,7 @@
   },
   "recipe": {
     "learning_rate": 0.003,
-    "alpha": 0.1,
+    "alpha": 3.0,
     "filters": 4,
     "kernel_size": 3,
     "activation": "leaky_relu",
@@ -36,39 +36,39 @@
   "window_metrics": {
     "confusion_matrix": [
       [
-        259,
-        169
+        271,
+        157
       ],
       [
-        113,
-        308
+        102,
+        319
       ]
     ],
     "windows": 849,
-    "accuracy": 0.6678445229681979,
-    "unworn_recall": 0.6051401869158879,
-    "worn_recall": 0.7315914489311164,
-    "balanced_accuracy": 0.6683658179235021,
-    "macro_f1": 0.6667344097995546,
+    "accuracy": 0.6949352179034158,
+    "unworn_recall": 0.633177570093458,
+    "worn_recall": 0.7577197149643705,
+    "balanced_accuracy": 0.6954486425289143,
+    "macro_f1": 0.6939569685050877,
     "experiments_correct": 8
   },
   "five_second_metrics": {
     "confusion_matrix": [
       [
-        84,
-        35
+        86,
+        33
       ],
       [
-        19,
-        102
+        21,
+        100
       ]
     ],
     "windows": 240,
     "accuracy": 0.775,
-    "unworn_recall": 0.7058823529411765,
-    "worn_recall": 0.8429752066115702,
-    "balanced_accuracy": 0.7744287797763734,
-    "macro_f1": 0.7737272155876807
+    "unworn_recall": 0.7226890756302521,
+    "worn_recall": 0.8264462809917356,
+    "balanced_accuracy": 0.7745676783109938,
+    "macro_f1": 0.7742317608529022
   },
   "coverage": {
     "scheduled_updates": 339,
@@ -77,12 +77,52 @@
     "active_abstentions": 22,
     "active_coverage": 0.916030534351145
   },
-  "changes_vs_relu": {
-    "became_correct": 5,
-    "became_incorrect": 1,
-    "both_wrong": 53,
-    "both_correct": 181
+  "known_limitation": "Experiment 13 accounts for 9 of 11 missed Worn updates with 30s history.",
+  "artifact_scope": "Five outer-fold ensembles, each with three seed members and a training-only scaler. Not one all-development deployment model.",
+  "monitoring": {
+    "threshold": 0.5,
+    "update_seconds": 5.0,
+    "trailing_history_seconds": 30.0,
+    "rule": "Equal-weight mean of available scored active 5s updates in (tick-30,tick]."
   },
-  "known_limitation": "Experiment 13: 17/33 missed Worn updates, unchanged from ReLU.",
-  "artifact_scope": "Five outer-fold ensembles, each with three seed members and a training-only scaler. Not one all-development deployment model."
+  "thirty_second_metrics": {
+    "confusion_matrix": [
+      [
+        91,
+        28
+      ],
+      [
+        11,
+        110
+      ]
+    ],
+    "windows": 240,
+    "accuracy": 0.8375,
+    "unworn_recall": 0.7647058823529411,
+    "worn_recall": 0.9090909090909091,
+    "balanced_accuracy": 0.8368983957219251,
+    "macro_f1": 0.8364751305927776
+  },
+  "alternative": {
+    "folder": "Results/leaky_relu_cnn/reference",
+    "alpha": 0.1,
+    "thirty_second_metrics": {
+      "confusion_matrix": [
+        [
+          89,
+          30
+        ],
+        [
+          10,
+          111
+        ]
+      ],
+      "windows": 240,
+      "accuracy": 0.8333333333333334,
+      "unworn_recall": 0.7478991596638656,
+      "worn_recall": 0.9173553719008265,
+      "balanced_accuracy": 0.832627265782346,
+      "macro_f1": 0.8319210028713495
+    }
+  }
 }
