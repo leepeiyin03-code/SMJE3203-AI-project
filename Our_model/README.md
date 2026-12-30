@@ -144,3 +144,23 @@ signal. Macro F1 stayed the same: 0.771 before and 0.762 after (5 s). Position e
 
 Six of the 47 columns never change. No other group gives a clear gain: the largest, 0.025 at 5 s,
 disappears at 30 s. The ANN misses the height shortcut only because averaging hides the decimal.
+
+## Would more recordings raise the score?
+
+![Macro F1 against the number of training recordings](results/more_recordings.png)
+
+`python Our_model/more_recordings.py`, then `python Our_model/plot_more_recordings.py` (needs
+Matplotlib). The same fixed ANN, 5 s answers, average of 12 random training sets:
+
+| Training recordings | Windows | Macro F1 | Lowest to highest |
+| --- | ---: | ---: | ---: |
+| 2 | 160 | 0.49 | 0.32 to 0.70 |
+| 4 | 327 | 0.54 | 0.40 to 0.64 |
+| 6 | 493 | 0.62 | 0.53 to 0.71 |
+| 8 | 638 | 0.71 | 0.67 to 0.78 |
+| 8, half the windows | 319 | 0.67 | 0.56 to 0.77 |
+
+**Yes, on this evidence.** The score rises at every step and has not levelled off. Different
+recordings matter more than the amount of data: with about 320 windows, eight recordings score
+0.67 and four score 0.54. The graph does not show how far it would keep rising. The training
+sets overlap, more so at 8, so the small spread there is partly because the sets are alike.
