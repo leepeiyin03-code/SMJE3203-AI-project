@@ -96,3 +96,20 @@ recordings. It has 241 values to learn. Macro F1 at the same 240 moments:
 
 No clear winner: the difference at 5 s (ours minus the team's) ranges from -0.14 to +0.09
 when the recordings are redrawn. The extra filters, peaks and longer view did not help.
+
+## Combining the CNN and the ANN
+
+`python Our_model/combine_models.py` averages the team's CNN with one fixed ANN (5 s average),
+50/50. Macro F1 when the last few answers are averaged:
+
+| Model | 5 s | 15 s | 30 s | 45 s | 60 s | 120 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CNN | 0.757 | 0.778 | 0.815 | 0.790 | 0.778 | 0.779 |
+| ANN | 0.775 | 0.821 | 0.833 | 0.825 | 0.817 | 0.812 |
+| Combined | 0.783 | 0.795 | 0.795 | 0.808 | 0.800 | 0.796 |
+
+**Combining did not clearly help.** At 30 s, the main result, it is below both models. An earlier
+look, which averaged the CNN with our first model (a different candidate each round), gave 0.841
+at 30 s. That gain did not repeat with a fixed ANN, so do not quote it.
+
+The CNN's 0.815 at 30 s is also a peak: 45 s and longer give 0.78 to 0.79.
