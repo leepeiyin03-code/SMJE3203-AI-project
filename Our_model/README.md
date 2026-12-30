@@ -164,3 +164,34 @@ Matplotlib). The same fixed ANN, 5 s answers, average of 12 random training sets
 recordings matter more than the amount of data: with about 320 windows, eight recordings score
 0.67 and four score 0.54. The graph does not show how far it would keep rising. The training
 sets overlap, more so at 8, so the small spread there is partly because the sets are alike.
+
+## Can the team's CNN be raised?
+
+Both tests use the team's own network with a fixed 100 training rounds. Macro F1:
+
+`python Our_model/improve_cnn.py`
+
+| Training recordings | 2 | 4 | 6 | 8 | all 9 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 5 s | 0.52 | 0.56 | 0.63 | 0.69 | 0.77 |
+| 30 s | 0.52 | 0.57 | 0.64 | 0.71 | 0.83 |
+
+2 to 8 are averages over 12 random balanced sets; "all 9" is one set per round, so it is not
+quite the same test. Averaging 10 copies instead of 3 changed little (0.775 and 0.770 at 5 s).
+Single copies ranged from 0.46 to 0.78, so never report one copy alone.
+
+`python Our_model/train_cnn_differently.py`
+
+| Training method | 5 s | 30 s |
+| --- | ---: | ---: |
+| As now | 0.770 | 0.828 |
+| Method chosen each round on the other pairs | 0.770 | 0.845 |
+| Stronger regularisation (alpha 3.0) | 0.783 | 0.854 |
+| Average of the last 20 rounds | 0.779 | 0.837 |
+| Small noise | 0.757 | 0.828 |
+| Random level shifts | 0.741 | 0.783 |
+| Equal weight per recording | 0.705 | 0.718 |
+
+**No method is clearly better.** Chosen fairly, the gain at 5 s is 0.000 (range -0.04 to +0.04).
+The rows for single methods are for information; quoting the best one would be picking a winner
+after seeing the scores.

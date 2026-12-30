@@ -1,0 +1,324 @@
+{
+ "scores": {
+  "chosen each round": {
+   "5": {
+    "macro_f1": 0.7701589733767478,
+    "unworn_recall": 0.7226890756302521,
+    "worn_recall": 0.8181818181818182,
+    "accuracy": 0.7708333333333334,
+    "confusion_matrix": [
+     [
+      86,
+      33
+     ],
+     [
+      22,
+      99
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8450559229467292,
+    "unworn_recall": 0.7815126050420168,
+    "worn_recall": 0.9090909090909091,
+    "accuracy": 0.8458333333333333,
+    "confusion_matrix": [
+     [
+      93,
+      26
+     ],
+     [
+      11,
+      110
+     ]
+    ]
+   }
+  },
+  "as now": {
+   "5": {
+    "macro_f1": 0.7699346405228757,
+    "unworn_recall": 0.7142857142857143,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.7708333333333334,
+    "confusion_matrix": [
+     [
+      85,
+      34
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8280892398539457,
+    "unworn_recall": 0.7563025210084033,
+    "worn_recall": 0.9008264462809917,
+    "accuracy": 0.8291666666666667,
+    "confusion_matrix": [
+     [
+      90,
+      29
+     ],
+     [
+      12,
+      109
+     ]
+    ]
+   }
+  },
+  "equal weight per recording": {
+   "5": {
+    "macro_f1": 0.7053872053872055,
+    "unworn_recall": 0.6134453781512605,
+    "worn_recall": 0.8016528925619835,
+    "accuracy": 0.7083333333333334,
+    "confusion_matrix": [
+     [
+      73,
+      46
+     ],
+     [
+      24,
+      97
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.7177709521720053,
+    "unworn_recall": 0.6218487394957983,
+    "worn_recall": 0.8181818181818182,
+    "accuracy": 0.7208333333333333,
+    "confusion_matrix": [
+     [
+      74,
+      45
+     ],
+     [
+      22,
+      99
+     ]
+    ]
+   }
+  },
+  "small noise": {
+   "5": {
+    "macro_f1": 0.7569662685941756,
+    "unworn_recall": 0.6890756302521008,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.7583333333333333,
+    "confusion_matrix": [
+     [
+      82,
+      37
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8278486327612449,
+    "unworn_recall": 0.7478991596638656,
+    "worn_recall": 0.9090909090909091,
+    "accuracy": 0.8291666666666667,
+    "confusion_matrix": [
+     [
+      89,
+      30
+     ],
+     [
+      11,
+      110
+     ]
+    ]
+   }
+  },
+  "random level shifts": {
+   "5": {
+    "macro_f1": 0.7413793103448276,
+    "unworn_recall": 0.7142857142857143,
+    "worn_recall": 0.768595041322314,
+    "accuracy": 0.7416666666666667,
+    "confusion_matrix": [
+     [
+      85,
+      34
+     ],
+     [
+      28,
+      93
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.7827903091060986,
+    "unworn_recall": 0.7394957983193278,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.7833333333333333,
+    "confusion_matrix": [
+     [
+      88,
+      31
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   }
+  },
+  "stronger regularisation": {
+   "5": {
+    "macro_f1": 0.7829565217391304,
+    "unworn_recall": 0.7478991596638656,
+    "worn_recall": 0.8181818181818182,
+    "accuracy": 0.7833333333333333,
+    "confusion_matrix": [
+     [
+      89,
+      30
+     ],
+     [
+      22,
+      99
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8535947712418301,
+    "unworn_recall": 0.7983193277310925,
+    "worn_recall": 0.9090909090909091,
+    "accuracy": 0.8541666666666666,
+    "confusion_matrix": [
+     [
+      95,
+      24
+     ],
+     [
+      11,
+      110
+     ]
+    ]
+   }
+  },
+  "average of last 20 rounds": {
+   "5": {
+    "macro_f1": 0.7785168288903206,
+    "unworn_recall": 0.7310924369747899,
+    "worn_recall": 0.8264462809917356,
+    "accuracy": 0.7791666666666667,
+    "confusion_matrix": [
+     [
+      87,
+      32
+     ],
+     [
+      21,
+      100
+     ]
+    ]
+   },
+   "30": {
+    "macro_f1": 0.8366805674303363,
+    "unworn_recall": 0.773109243697479,
+    "worn_recall": 0.9008264462809917,
+    "accuracy": 0.8375,
+    "confusion_matrix": [
+     [
+      92,
+      27
+     ],
+     [
+      12,
+      109
+     ]
+    ]
+   }
+  }
+ },
+ "rounds": [
+  {
+   "left_out": [
+    1,
+    6
+   ],
+   "chosen": "stronger regularisation",
+   "scores_on_other_pairs": {
+    "as now": 0.7193950224017818,
+    "equal weight per recording": 0.6856903721915623,
+    "small noise": 0.7095823095823096,
+    "random level shifts": 0.6839026915113872,
+    "stronger regularisation": 0.7227376980817348,
+    "average of last 20 rounds": 0.7033748701973002
+   }
+  },
+  {
+   "left_out": [
+    2,
+    8
+   ],
+   "chosen": "as now",
+   "scores_on_other_pairs": {
+    "as now": 0.754362749152262,
+    "equal weight per recording": 0.7270697212802911,
+    "small noise": 0.7361673972376148,
+    "random level shifts": 0.6954482530630798,
+    "stronger regularisation": 0.74064652230564,
+    "average of last 20 rounds": 0.7498708010335917
+   }
+  },
+  {
+   "left_out": [
+    3,
+    15
+   ],
+   "chosen": "stronger regularisation",
+   "scores_on_other_pairs": {
+    "as now": 0.7124044501627185,
+    "equal weight per recording": 0.5185213947347985,
+    "small noise": 0.7118228468869283,
+    "random level shifts": 0.6836634781953754,
+    "stronger regularisation": 0.7213143827113577,
+    "average of last 20 rounds": 0.7124044501627185
+   }
+  },
+  {
+   "left_out": [
+    11,
+    13
+   ],
+   "chosen": "small noise",
+   "scores_on_other_pairs": {
+    "as now": 0.8273809523809523,
+    "equal weight per recording": 0.6772452868368689,
+    "small noise": 0.8503968253968254,
+    "random level shifts": 0.7847902390105298,
+    "stronger regularisation": 0.8089248277927523,
+    "average of last 20 rounds": 0.7969119951979191
+   }
+  },
+  {
+   "left_out": [
+    12,
+    14
+   ],
+   "chosen": "stronger regularisation",
+   "scores_on_other_pairs": {
+    "as now": 0.6761866888398829,
+    "equal weight per recording": 0.6558286516853933,
+    "small noise": 0.7073593073593074,
+    "random level shifts": 0.7016769638128861,
+    "stronger regularisation": 0.7086741243352284,
+    "average of last 20 rounds": 0.6747285470457929
+   }
+  }
+ ],
+ "chosen_minus_as_now": {
+  "low": -0.03640732309809365,
+  "high": 0.042118894732429,
+  "ours_higher": 0.505
+ }
+}
