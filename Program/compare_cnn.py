@@ -10,7 +10,7 @@ from train_temporal_cnn import TemporalCNN, SIGNAL_GROUPS, load_windows, score, 
 SETTINGS = {
     'dataset': 'cleaned_10', 'seeds': [7,21,42],
     'epoch_candidates': [40,100,200,300], 'batch_size':64, 'threshold':.5,
-    'output':'Results/original_cnn/grouped_runs',
+    'output': 'Results/original_cnn/grouped_runs',
 }
 RECIPE = {'learning_rate':.003, 'alpha':.1, 'filters':4, 'kernel_size':3}
 PAIRS = [(1,6),(2,8),(3,15),(11,13),(12,14)]
@@ -40,6 +40,9 @@ def main():
     epochs = SETTINGS['epoch_candidates']
     if SETTINGS['threshold'] != .5 or not epochs or any(type(e) is not int or e<1 for e in epochs) or len(set(epochs))!=len(epochs):
         raise ValueError('Use distinct positive epoch counts and threshold .50')
+    if type(SETTINGS['batch_size']) is not int or SETTINGS['batch_size'] < 1:
+        raise ValueError('Batch size must be a positive integer')
+    print('Training settings:', json.dumps(dict(SETTINGS, recipe=RECIPE)), flush=True)
     signals = SIGNAL_GROUPS['all_9']
     values, targets, rows, protected = load_windows(signals,dataset=SETTINGS['dataset'])
     development = rows['train']+rows['validation']

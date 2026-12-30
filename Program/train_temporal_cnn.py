@@ -26,12 +26,14 @@ SETTINGS = {
     'learning_rate': 0.003,
     'batch_size': 64,              # Windows per weight update
     'alpha': 0.1,                  # L2: alpha/(2*n_training_windows), weights only
+    'activation': 'leaky_relu',
+    'negative_slope': 0.01,
     'max_epochs': 300,
     'patience': 30,
     'min_delta': 0.0001,
     'seeds': [7, 21, 42],
     'threshold': 0.50,
-    'output': 'Results/original_cnn/validation_runs',
+    'output': 'Results/leaky_relu_cnn/validation_runs',
 }
 
 # These nested groups are defined before looking at scores, not selected by labels.
@@ -139,6 +141,15 @@ def load_windows(signals, dataset='cleaned'):
 class TemporalCNN:
     def __init__(self, channels, seed, settings):
         self.settings = dict(settings)
+        self.activation = settings.get('activation', 'relu')
+        self.negative_slope = settings.get('negative_slope', .01)
+        self.pooling = 'mean'
+        if settings.get('pooling', 'mean') != 'mean':
+            raise ValueError('Only the retained mean-pooling CNN is supported')
+        if self.activation not in ('relu', 'leaky_relu'):
+            raise ValueError('Activation must be relu or leaky_relu')
+        if not np.isfinite(self.negative_slope) or not 0 < self.negative_slope < 1:
+            raise ValueError('Leaky ReLU slope must be between zero and one')
         self.rng = np.random.default_rng(seed)
         k, f = settings['kernel_size'], settings['filters']
         self.parameters = [
@@ -149,13 +160,23 @@ class TemporalCNN:
         ]
         self.optimizer = Adam(self.parameters, rate=settings['learning_rate'])
 
+    def activate(self, values):
+        if self.activation == 'leaky_relu':
+            return np.where(values > 0, values, self.negative_slope * values)
+        return np.maximum(values, 0)
+
+    def activation_gradient(self, values):
+        if self.activation == 'leaky_relu':
+            return np.where(values > 0, 1., self.negative_slope)
+        return values > 0
+
     def forward(self, values):
         """B x N x C -> B x (N-K+1) x F -> B x F -> B x 1 logits."""
         kernels, bias, output_weights, output_bias = self.parameters
         k = len(kernels)
         patches = np.stack([values[:, i:i + k, :] for i in range(values.shape[1] - k + 1)], axis=1)
         z = np.einsum('btkc,kcf->btf', patches, kernels) + bias
-        hidden = np.maximum(z, 0)
+        hidden = self.activate(z)
         pooled = hidden.mean(axis=1)
         return pooled @ output_weights + output_bias, (patches, z, pooled)
 
@@ -179,7 +200,7 @@ class TemporalCNN:
 
         delta = weights * (sigmoid(logits) - target) / len(values)
         pooled_delta = delta @ output_weights.T
-        conv_delta = pooled_delta[:, None, :] / z.shape[1] * (z > 0)
+        conv_delta = pooled_delta[:, None, :] / z.shape[1] * self.activation_gradient(z)
         gradients = [np.einsum('btkc,btf->kcf', patches, conv_delta)
                      + alpha / training_size * kernels,
                      conv_delta.sum(axis=(0, 1)),
@@ -256,7 +277,7 @@ def train(settings):
     print('Signals:', signals, flush=True)
     print('Training settings:', {key: settings[key] for key in (
         'filters', 'kernel_size', 'learning_rate', 'batch_size', 'alpha',
-        'max_epochs', 'patience', 'min_delta', 'seeds', 'threshold')}, flush=True)
+        'max_epochs', 'patience', 'min_delta', 'seeds', 'threshold', 'activation', 'negative_slope')}, flush=True)
     print('Shapes:', {split: list(x.shape) for split, x in scaled.items()}, flush=True)
     members, curves, seed_results = [], [], []
     for seed in settings['seeds']:
@@ -279,7 +300,7 @@ def train(settings):
     folder.mkdir(parents=True, exist_ok=False)
     export = {'settings': settings, 'signals': signals,
               'channel_mean': scaler.mean_.tolist(), 'channel_scale': scaler.scale_.tolist(),
-              'architecture': 'valid Conv1D, stride 1 -> ReLU -> global time mean -> sigmoid',
+              'architecture': f'valid Conv1D, stride 1 -> {members[0].activation} -> {members[0].pooling} pooling -> sigmoid',
               'input_shape': list(values['train'].shape[1:]), 'parameter_order': ['kernels_K_C_F', 'conv_bias_F', 'output_weights_F_1', 'output_bias_1'],
               'members': [[p.tolist() for p in member.parameters] for member in members],
               'curves': curves}
@@ -295,7 +316,7 @@ def train(settings):
               'validation': validation, 'validation_by_experiment': per_experiment,
               'individual_seeds': seed_results,
               'protected_hashes': {str(p.relative_to(ROOT)): v for p, v in protected.items()},
-              'notes': ['No test data loaded or evaluated.', 'Original unweighted nine-signal CNN; validation-only metrics.',
+              'notes': ['No test data loaded or evaluated.', 'Unweighted nine-signal CNN; validation-only metrics, not grouped monitoring results.',
                         'Repeated development-set comparisons limit independent evidence.']})
     with (folder / 'validation_predictions.csv').open('w', newline='', encoding='utf-8') as stream:
         writer = csv.writer(stream)

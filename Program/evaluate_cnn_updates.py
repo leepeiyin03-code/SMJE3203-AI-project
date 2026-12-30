@@ -1,4 +1,4 @@
-"""Original CNN saved outer scores -> five-second monitoring updates. No training."""
+"""Saved grouped CNN scores -> five-second monitoring updates. No training."""
 import argparse
 import csv
 import hashlib
@@ -66,7 +66,9 @@ def main(folder):
                  'Mean may combine stages. Exclude beyond-recording and inactive ticks from metrics.',
                  'Exploratory development update-level metrics, not an independent final test.']}
     assert all(hashlib.sha256(p.read_bytes()).hexdigest()==h for p,h in hashes.items())
-    output=ROOT/'Results/original_cnn/update_runs'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    activation=report['recipes']['temporal_cnn'].get('activation','relu')
+    parent='Results/leaky_relu_cnn/update_runs' if activation=='leaky_relu' else 'Results/original_cnn/update_runs'
+    output=ROOT/parent/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     output.mkdir(parents=True)
     (output/'metrics.json').write_text(json.dumps(result,indent=2,allow_nan=False),encoding='utf-8')
     with (output/'updates.csv').open('w',newline='',encoding='utf-8') as stream:
@@ -77,6 +79,6 @@ def main(folder):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--results',type=Path,default=ROOT/'Results/original_cnn/reference')
+    parser.add_argument('--results',type=Path,default=ROOT/'Results/leaky_relu_cnn/reference')
     args=parser.parse_args()
     main(args.results.resolve())

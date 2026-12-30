@@ -1,78 +1,130 @@
-# CNC tool wear detection ? original temporal CNN
+# CNC tool wear detection: Leaky ReLU CNN
 
-This project now focuses on the original, unweighted nine-signal CNN. Discarded ANN, context, weighted-model and blend experiments have been removed. A compact history remains in `Results/experiment_history.json`.
+The **current best recorded five-second monitoring candidate** is the nine-signal
+CNN with **Leaky ReLU slope 0.01 and mean pooling**. The original ReLU CNN remains
+as a reference. Both are development models, not independently validated deployment
+models. Discarded experiments are summarized in `Results/experiment_history.json`.
 
-## Project layout
+## Saved model and results
 
-- `Dataset/`: original 18 experiment recordings, source metadata and existing generated datasets.
-- `Program/prepare_clean_dataset.py`: existing quality filters and same-stage window preparation.
-- `Program/cnn_core.py`: training-only scaler, Adam, sigmoid and CSV helpers.
-- `Program/train_temporal_cnn.py`: original CNN and optional single-validation-split training.
-- `Program/compare_cnn.py`: original CNN grouped development training with inner-fold epoch selection.
-- `Program/evaluate_cnn_updates.py`: saved grouped scores to five-second monitoring updates; no training.
-- `Results/original_cnn/reference/`: preserved original grouped models, scalers, predictions and monitoring results.
+- `Results/best_model.json`: selected recipe, input shape, metrics and limitations.
+- `Results/leaky_relu_cnn/reference/`: selected saved fold models, scalers, scores,
+  monitoring updates, metrics and comparison with ReLU.
+- `Results/original_cnn/reference/`: unchanged original ReLU baseline.
+- `Results/experiment_history.json`: compact record of discontinued experiments.
 
-## Current architecture
+The selected reference comes from grouped run `20261230T105442507770Z`. Its five
+fold model files and all 849 window predictions are preserved without retraining.
+Each fold contains three seed members. These are **five held-out-fold ensembles**,
+not one model fitted to all development runs.
 
-One window contains **10 consecutive readings ? 9 signals** (one nominal second at 0.1 seconds per reading).
+## Architecture and inputs
 
 ```text
-10 ? 9 -> valid Conv1D (4 filters, kernel 3) -> ReLU
-       -> mean across 8 time positions -> 4 pooled values
-       -> sigmoid -> one Worn score
+10 consecutive readings x 9 signals (one nominal second)
+  -> valid Conv1D: 4 filters, kernel 3, stride 1
+  -> Leaky ReLU: z if z > 0, otherwise 0.01*z
+  -> mean across 8 time positions: 4 pooled values
+  -> sigmoid: one Worn score
 ```
 
-The nine signals are `CurrentFeedback`, `OutputPower`, and `OutputCurrent` from the spindle (`S1`), X axis (`X1`), and Y axis (`Y1`). Stage names, feed rate, clamp pressure, IDs and labels are not model inputs. Stage is used in preparation to prevent windows crossing operations. Standardization uses training samples only. Three seeded models (7, 21, 42) are averaged; Worn means score >= 0.50.
+The nine signals are current feedback, output power and output current from the
+spindle (S1), X axis (X1) and Y axis (Y1). Each channel is standardized using only
+training samples in that fold; saved means/scales are reused for prediction.
+Three seed scores (7,21,42) are averaged. Score >= 0.50 means Worn. Scores are not
+established calibrated probabilities.
 
-The original recipe is Adam learning rate 0.003, batch size 64, alpha 0.1, four filters and kernel size three, with **no class weighting**.
+Recipe: Adam learning rate 0.003, batch size 64, alpha 0.1, equal class weights,
+Leaky ReLU negative slope 0.01, mean pooling. Stage, feed rate, clamp pressure and
+identifiers are not direct inputs. Stage is used to construct valid windows.
+
+## Recorded performance
+
+All monitoring rows below use the same 240 scored five-second development updates.
+
+| Model | Accuracy | Balanced accuracy | Macro F1 | Unworn recall | Worn recall | False alarms | Missed Worn |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original ReLU | 75.8% | 75.8% | 0.757 | 68.9% | 82.6% | 37 | 21 |
+| Selected Leaky ReLU | **77.5%** | **77.4%** | **0.774** | **70.6%** | **84.3%** | **35** | **19** |
+
+Leaky ReLU corrected five decisions and spoiled one: four more correct updates.
+Coverage is unchanged: 240/262 active intervals (91.6%), with 22 abstentions.
+Experiment 13 remains difficult: 17 missed Worn updates out of 33 for both models.
+This small gain on repeatedly examined development data is not proof of better
+performance on new machines or runs.
+
+On the 849 individual one-second outer windows, Leaky ReLU has accuracy 66.8%,
+balanced accuracy 66.8%, macro F1 0.667, Unworn recall 60.5% and Worn recall 73.2%.
+The original ReLU window macro F1 is 0.672. Window and monitoring results describe
+different observations; monitoring output drove the current selection.
 
 ## Run manually
 
-From the repository folder:
+From the repository root:
 
 ```powershell
 python -m pip install -r Program\requirements-cnn.txt
-# Only rebuild if needed; existing generated data is preserved locally.
+# Rebuild only if generated data is absent; original cleaning rules are unchanged.
 python Program\prepare_clean_dataset.py --window-samples 10 --output Dataset\cleaned_10
-# Fits models: launch manually when ready.
-python Program\compare_cnn.py --run
+# Launch training only when you choose to retrain the selected recipe.
+python Program\train_leaky_cnn.py --run
 ```
 
-For ordinary training on the original train/validation split instead of grouped development evaluation:
+Training saves new timestamped outputs under `Results/leaky_relu_cnn/grouped_runs`.
+The selected `reference` is never overwritten. Inside `Program`, omit `Program\`.
+
+Saved monitoring evaluation (no training):
 
 ```powershell
-python Program\train_temporal_cnn.py --train
+python Program\evaluate_cnn_updates.py
+python Program\compare_cnn_updates.py
 ```
 
-This defaults to `cleaned_10` and all nine signals. It uses validation-loss early stopping (max 300 epochs, patience 30, min_delta 0.0001), with unweighted classification loss. It saves new timestamped models under `Results/original_cnn/validation_runs`. Its validation metrics differ from grouped and monitoring metrics.
+Both default to the selected Leaky ReLU reference; the comparison uses the original
+ReLU reference. To evaluate a new run, pass its exact directory with `--results`
+to the evaluator, then pass the evaluator output with `--candidate` to the comparison.
+`train_temporal_cnn.py --train` also defaults to Leaky ReLU, but performs a separate
+single-validation-split run; it does not reproduce grouped development results.
+`compare_cnn.py --run` reproduces the original ReLU protocol for baseline work.
 
-To summarize saved grouped predictions without training:
+## Data and evaluation rules
 
-```powershell
-python Program\evaluate_cnn_updates.py --results Results\original_cnn\reference
-```
+Raw readings are collected at a nominal 0.1-second interval. Preparation keeps
+completed experiments and active Layer 1/2/3 Up/Down stages, applies existing
+numeric and quality rules, and produces non-overlapping 10-reading windows.
+Windows never cross stage boundaries or removed-data gaps. No padding or gap
+interpolation is used. Existing raw and generated datasets are preserved locally;
+generated datasets are ignored by Git and can be rebuilt after cloning.
 
-Inside `Program`, omit the `Program\` prefix and use `..\Results\original_cnn\reference` for the results argument. Fresh grouped runs save under `Results/original_cnn/grouped_runs`; pass their exact timestamp folder to the monitoring script.
+Original splits: train 1/2/3/6/8/12/14/15 (597 windows), validation 9/11/13
+(286), test 10/17/18 (285). Grouped development evaluation holds out pairs
+(1,6), (2,8), (3,15), (11,13), (12,14). Experiment 9 is training-only in this
+procedure; ten outer-held experiments contribute 849 scored windows.
 
-## Preserved original results
+For each outer pair, inner folds select epochs from 40/100/200/300 by macro F1,
+balanced accuracy and then fewer epochs. Each fold fits its own scaler. Outer
+held-out data do not select their own training duration. No test recordings or
+test feature tables are opened by the retained trainers/evaluators.
 
-The grouped models are copied unchanged from the original one-second run `20261229T123311471016Z`. All **849 preserved window scores** were verified against the retained model parameters and scalers with **zero numerical difference** during cleanup; no training was performed.
+Every five seconds, monitoring averages completed-window scores in `(tick-5,tick]`.
+It uses no future samples, stale carry-forward or interpolation. Updates with no
+recent score abstain. Means may combine stages. Inactive and beyond-recording
+boundary ticks are excluded from active monitoring metrics.
 
-| Evaluation | Count | Accuracy | Balanced accuracy | Macro F1 | Unworn recall | Worn recall |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Grouped development windows | 849 | 67.4% | 67.4% | 0.672 | 60.3% | 74.6% |
-| Five-second mean monitoring updates | 240 | 75.8% | 75.8% | 0.757 | 68.9% | 82.6% |
+Hyperparameters were examined repeatedly on development data, and existing test
+results were inspected earlier. Further claims need fresh independent runs.
+Windows within a run are correlated; adding windows does not add independent tools.
 
-Monitoring uses only completed-window scores from `(tick-5, tick]`, with no future samples, stale carry-forward or interpolation. The original saved monitoring confusion matrix is `[[82, 37], [21, 100]]`: 37 false wear alarms and 21 missed Worn updates. Of 262 active intervals, 240 have scores (91.6% coverage); 22 abstain. These metrics exclude inactive intervals and beyond-recording boundary ticks. They do not describe the same observations as the window-level metrics.
+## Files
 
-## Evaluation boundaries
+`Program/cnn_core.py` provides shared scaler, optimizer and CSV helpers.
+`Program/train_temporal_cnn.py` implements ReLU/Leaky ReLU with mean pooling.
+`Program/train_leaky_cnn.py` fixes the selected grouped recipe explicitly.
+`Program/prepare_clean_dataset.py` and `Program/README.md` document preparation.
+Cleanup details are retained in `Results/cleanup_manifest.json`.
 
-Original split: training 1/2/3/6/8/12/14/15, validation 9/11/13, test 10/17/18. Every experiment remains in one split. One-second preparation yields 597 training, 286 validation and 285 test windows. Existing generated data is ignored by Git; reproduce it using the preparation command after cloning.
+## Dataset credit
 
-Grouped development evaluation leaves out pairs (1,6), (2,8), (3,15), (11,13), (12,14). Experiment 9 contributes training windows but receives no outer score. For each outer pair, inner folds choose epochs from 40/100/200/300 by macro F1, balanced accuracy, then fewer epochs. Each fold fits its own channel scaler. No outer-pair validation-loss early stopping is used. The five saved model sets are **fold models, not one model trained on all development runs**.
-
-These experiments have been examined repeatedly. Their scores are exploratory development evidence, not an untouched final test. The retained CNN training/evaluation scripts do not load test feature tables or test recordings. More windows do not create more independent experiments.
-
-## Data source
-
-*CNC Mill Tool Wear*, University of Michigan SMART Lab, published by Sharon Sun: <https://www.kaggle.com/datasets/shasun/tool-wear-detection-in-cnc-mill>. Original dataset notes remain in `Dataset/README.txt`.
+*CNC Mill Tool Wear*, University of Michigan SMART Lab, published by Sharon Sun:
+<https://www.kaggle.com/datasets/shasun/tool-wear-detection-in-cnc-mill>.
+Source documentation remains in `Dataset/README.txt`.

@@ -1,0 +1,88 @@
+{
+  "status": "Current best recorded monitoring development candidate; not a final deployment model or independent test winner.",
+  "model": "nine-signal 1D CNN, Leaky ReLU slope 0.01, mean pooling, sigmoid",
+  "reference_folder": "Results/leaky_relu_cnn/reference",
+  "relu_baseline_folder": "Results/original_cnn/reference",
+  "input_shape": [
+    10,
+    9
+  ],
+  "settings": {
+    "dataset": "cleaned_10",
+    "seeds": [
+      7,
+      21,
+      42
+    ],
+    "epoch_candidates": [
+      40,
+      100,
+      200,
+      300
+    ],
+    "batch_size": 64,
+    "threshold": 0.5,
+    "output": "Results/leaky_relu_cnn/grouped_runs",
+    "window_samples": 10
+  },
+  "recipe": {
+    "learning_rate": 0.003,
+    "alpha": 0.1,
+    "filters": 4,
+    "kernel_size": 3,
+    "activation": "leaky_relu",
+    "negative_slope": 0.01
+  },
+  "window_metrics": {
+    "confusion_matrix": [
+      [
+        259,
+        169
+      ],
+      [
+        113,
+        308
+      ]
+    ],
+    "windows": 849,
+    "accuracy": 0.6678445229681979,
+    "unworn_recall": 0.6051401869158879,
+    "worn_recall": 0.7315914489311164,
+    "balanced_accuracy": 0.6683658179235021,
+    "macro_f1": 0.6667344097995546,
+    "experiments_correct": 8
+  },
+  "five_second_metrics": {
+    "confusion_matrix": [
+      [
+        84,
+        35
+      ],
+      [
+        19,
+        102
+      ]
+    ],
+    "windows": 240,
+    "accuracy": 0.775,
+    "unworn_recall": 0.7058823529411765,
+    "worn_recall": 0.8429752066115702,
+    "balanced_accuracy": 0.7744287797763734,
+    "macro_f1": 0.7737272155876807
+  },
+  "coverage": {
+    "scheduled_updates": 339,
+    "active_updates": 262,
+    "matched_scored_updates": 240,
+    "active_abstentions": 22,
+    "active_coverage": 0.916030534351145
+  },
+  "changes_vs_relu": {
+    "became_correct": 5,
+    "became_incorrect": 1,
+    "both_wrong": 53,
+    "both_correct": 181
+  },
+  "known_limitation": "Experiment 13: 17/33 missed Worn updates, unchanged from ReLU.",
+  "artifact_scope": "Five outer-fold ensembles, each with three seed members and a training-only scaler. Not one all-development deployment model."
+}

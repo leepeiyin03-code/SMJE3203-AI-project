@@ -71,5 +71,21 @@
                     "Results\\per-experiment.json",
                     "Results\\predictions.csv"
                 ],
-    "verification":  "849 original saved CNN scores reproduced exactly; no training performed"
+    "verification":  "849 original saved CNN scores reproduced exactly; no training performed",
+    "leaky_cleanup":  {
+                          "purpose":  "Preserve mean-only Leaky ReLU slope 0.01 as current best monitoring candidate",
+                          "removed":  [
+                                          "Program\\train_mean_max_cnn.py",
+                                          "Program\\__pycache__",
+                                          "Results\\leaky_mean_max_cnn",
+                                          "Results\\leaky_relu_cnn\\grouped_runs",
+                                          "Results\\original_cnn\\tuning",
+                                          "Results\\original_cnn\\update_runs",
+                                          "Results\\cnn_update_comparisons"
+                                      ],
+                          "archived_results":  "Results/experiment_history.json",
+                          "selected_reference":  "Results/leaky_relu_cnn/reference",
+                          "baseline_reference":  "Results/original_cnn/reference",
+                          "verification":  "All 849 saved scores from each retained reference reproduced with zero difference. Selected 240-update metrics match. No retraining."
+                      }
 }
