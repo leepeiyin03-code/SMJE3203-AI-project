@@ -1,0 +1,52 @@
+# Our own model, compared with the CNN
+
+A second model, trained separately from the team's CNN and tested on exactly the same
+left-out recordings. Nothing in `Program/` or `Results/` is changed.
+
+```powershell
+python -m pip install "numpy>=1.26,<3" scikit-learn
+python Program/prepare_clean_dataset.py --window-samples 10 --output Dataset/cleaned_10
+python Our_model/train_our_model.py
+```
+
+Run the tests from inside `Our_model` with `python -m unittest test_our_model`.
+
+## How it works
+
+Each one-second window becomes 36 numbers: the mean, spread, RMS and range of nine current
+and power signals. Four of the five candidates average these over the last five seconds
+before scoring. For each left-out pair, the candidate with the best macro F1 on the other
+four pairs is used. The rules were fixed before any score was seen.
+
+## Result, 240 five-second answers
+
+| Model | Macro F1 | Unworn found | Worn found |
+| --- | ---: | ---: | ---: |
+| Our model | 0.742 | 76.5% | 71.9% |
+| CNN | 0.757 | 68.9% | 82.6% |
+
+**There is no clear winner.** When the ten recordings are redrawn, the difference in macro
+F1 (ours minus CNN) ranges from -0.20 to +0.16. Our model gives fewer false alarms; the CNN
+misses less wear. They fail on different recordings: ours on 2 and 6, the CNN on 1.
+
+On single one-second windows ours scores 0.706 and the CNN 0.672, but this is not a fair
+comparison: ours may use up to five seconds of readings there, and the CNN one.
+
+## Each candidate alone
+
+| Candidate | Macro F1 |
+| --- | ---: |
+| ANN, 5 s average | 0.775 |
+| ANN, 1 s | 0.754 |
+| SVM, 5 s average | 0.699 |
+| Extra trees, 5 s average | 0.690 |
+| Logistic regression, 5 s average | 0.583 |
+
+For information only. Quoting 0.775 as our result would be picking the winner after seeing
+the scores.
+
+## Limits
+
+- Ten recordings were scored, and both models were developed on them. This is not a final test.
+- Experiments 10, 17 and 18 were not opened.
+- A different candidate was chosen in different rounds, so the choice itself is not stable.
