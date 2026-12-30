@@ -1,0 +1,277 @@
+{
+ "overall": {
+  "ANN, current, from normal": {
+   "macro_f1": 0.83529659147601,
+   "unworn_recall": 0.9167974882260597,
+   "worn_recall": 0.7397260273972602,
+   "confusion_matrix": [
+    [
+     584,
+     53
+    ],
+    [
+     76,
+     216
+    ]
+   ]
+  },
+  "ANN, current, raw": {
+   "macro_f1": 0.7577046795932421,
+   "unworn_recall": 0.8728414442700158,
+   "worn_recall": 0.6301369863013698,
+   "confusion_matrix": [
+    [
+     556,
+     81
+    ],
+    [
+     108,
+     184
+    ]
+   ]
+  },
+  "ANN, all signals, from normal": {
+   "macro_f1": 0.8372873365228739,
+   "unworn_recall": 0.8775510204081632,
+   "worn_recall": 0.8116438356164384,
+   "confusion_matrix": [
+    [
+     559,
+     78
+    ],
+    [
+     55,
+     237
+    ]
+   ]
+  },
+  "Logistic, current, from normal": {
+   "macro_f1": 0.8254719097342949,
+   "unworn_recall": 0.9277864992150706,
+   "worn_recall": 0.6986301369863014,
+   "confusion_matrix": [
+    [
+     591,
+     46
+    ],
+    [
+     88,
+     204
+    ]
+   ]
+  },
+  "No sensors: fixed cycle limit": {
+   "macro_f1": 0.6743878912953263,
+   "unworn_recall": 0.8367346938775511,
+   "worn_recall": 0.5,
+   "confusion_matrix": [
+    [
+     533,
+     104
+    ],
+    [
+     146,
+     146
+    ]
+   ]
+  }
+ },
+ "main": "ANN, current, from normal",
+ "per_tool": {
+  "2": {
+   "macro_f1": 0.8611111111111112,
+   "unworn_recall": 0.8,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     24,
+     6
+    ],
+    [
+     0,
+     15
+    ]
+   ]
+  },
+  "3": {
+   "macro_f1": 0.9410919540229885,
+   "unworn_recall": 0.9655172413793104,
+   "worn_recall": 0.9166666666666666,
+   "confusion_matrix": [
+    [
+     28,
+     1
+    ],
+    [
+     1,
+     11
+    ]
+   ]
+  },
+  "4": {
+   "macro_f1": 1.0,
+   "unworn_recall": 1.0,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     25,
+     0
+    ],
+    [
+     0,
+     13
+    ]
+   ]
+  },
+  "5": {
+   "macro_f1": 0.8084257206208425,
+   "unworn_recall": 0.71875,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     23,
+     9
+    ],
+    [
+     0,
+     16
+    ]
+   ]
+  },
+  "6": {
+   "macro_f1": 1.0,
+   "unworn_recall": 1.0,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     18,
+     0
+    ],
+    [
+     0,
+     8
+    ]
+   ]
+  },
+  "7": {
+   "macro_f1": 0.8482078853046595,
+   "unworn_recall": 0.9880952380952381,
+   "worn_recall": 0.6486486486486487,
+   "confusion_matrix": [
+    [
+     83,
+     1
+    ],
+    [
+     13,
+     24
+    ]
+   ]
+  },
+  "8": {
+   "macro_f1": 0.8338235294117646,
+   "unworn_recall": 1.0,
+   "worn_recall": 0.6,
+   "confusion_matrix": [
+    [
+     78,
+     0
+    ],
+    [
+     14,
+     21
+    ]
+   ]
+  },
+  "9": {
+   "macro_f1": 0.90875,
+   "unworn_recall": 0.8823529411764706,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     90,
+     12
+    ],
+    [
+     0,
+     44
+    ]
+   ]
+  },
+  "10": {
+   "macro_f1": 0.4375,
+   "unworn_recall": 0.14285714285714285,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     1,
+     6
+    ],
+    [
+     0,
+     5
+    ]
+   ]
+  },
+  "101": {
+   "macro_f1": 0.5250533049040511,
+   "unworn_recall": 1.0,
+   "worn_recall": 0.12,
+   "confusion_matrix": [
+    [
+     56,
+     0
+    ],
+    [
+     22,
+     3
+    ]
+   ]
+  },
+  "102": {
+   "macro_f1": 0.5143009890403636,
+   "unworn_recall": 1.0,
+   "worn_recall": 0.11538461538461539,
+   "confusion_matrix": [
+    [
+     53,
+     0
+    ],
+    [
+     23,
+     3
+    ]
+   ]
+  },
+  "103": {
+   "macro_f1": 0.750625,
+   "unworn_recall": 0.6410256410256411,
+   "worn_recall": 1.0,
+   "confusion_matrix": [
+    [
+     25,
+     14
+    ],
+    [
+     0,
+     18
+    ]
+   ]
+  },
+  "105": {
+   "macro_f1": 0.9335873707131193,
+   "unworn_recall": 0.9523809523809523,
+   "worn_recall": 0.9210526315789473,
+   "confusion_matrix": [
+    [
+     80,
+     4
+    ],
+    [
+     3,
+     35
+    ]
+   ]
+  }
+ }
+}
