@@ -2,7 +2,14 @@ __pycache__/
 *.py[cod]
 /Dataset/cleaned/
 /Dataset/cleaned_10/
+/Multivariate time series data of milling processes*.zip
+/Dataset/milling_prepared/
 /.venv/
 /Results/*.joblib
 /Results/*.npz
 /Results/**/*.npz
+
+# Local milling runs and source archives. Share selected exports in Milling/models.
+/Results/milling_*
+/*milling processes*.zip
+/Milling/*.zip

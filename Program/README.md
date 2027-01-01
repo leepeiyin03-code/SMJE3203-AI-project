@@ -1,5 +1,7 @@
 # CNC tool wear dataset preparation
 
+For the nine-tool dataset, see the [milling partner guide](../Milling/README.md) and [training steps](MILLING.md).
+
 Use `Dataset/cleaned_10/window_features.csv` for the new window-based worn/unworn
 classification experiment. `prepare_clean_dataset.py` creates it from the original
 University of Michigan SMART Lab files in `Dataset`. Raw data and the original

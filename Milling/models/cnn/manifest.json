@@ -1,0 +1,65 @@
+{
+  "source": "20261231T144648844778Z",
+  "recipe": {
+    "settings": {
+      "filters": 4,
+      "kernel_frames": 3,
+      "hidden": 8,
+      "epochs": 100,
+      "batch_size": 64,
+      "learning_rate": 0.003
+    },
+    "signals": {
+      "frame_ms": 20,
+      "channels": {
+        "sensor": [
+          25000,
+          [
+            "force_sensor_x",
+            "force_sensor_y",
+            "force_sensor_z"
+          ]
+        ],
+        "machine": [
+          500,
+          [
+            "torque_spindle"
+          ]
+        ]
+      },
+      "stats": [
+        "mean",
+        "rms"
+      ]
+    },
+    "seeds": [
+      7,
+      21,
+      42
+    ],
+    "inspection_um": 120.0,
+    "hold_seconds": 30,
+    "time_input": "cumulated_tool_contact_time",
+    "ann_source": "20261231T110821432972Z",
+    "cache_hash": "8b37631cc064ce22d5b712218ecb7095f49f354719899500b2baeecba9a0aa9f",
+    "data_hash": "cfd0f30255adac133a31ea6033ecf80a2ccf8749fba0c78daf40448dcde9c881",
+    "baseline_hash": "84b0e50cced6667ccfdcff9d44cc1b14863f422ce428a44596840c9b8e96bbd8",
+    "script_hash": "fe94b34111bee5356c469c925d9cf40b31ff8ee90d49f2c12af805ee88cb67ae"
+  },
+  "advisory_um": 115.0,
+  "passes": 6418,
+  "max_difference_um_by_tool": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0
+  },
+  "all_tools_fit": true,
+  "scope": "Held-out predictions for evaluation. Any all_tools fit is for demo only.",
+  "event_rule": "First active pass after an inactive pass or start of tool. Reset for each tool."
+}

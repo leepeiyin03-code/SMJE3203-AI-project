@@ -1,3 +1,16 @@
+# CNC tool wear projects
+
+| Project | Prediction | Start here |
+| --- | --- | --- |
+| Milling / Mendeley | Flank wear in micrometres per pass. ANN and CNN weights, replay CSV and limitations | [Partner guide](Milling/README.md) / [Demo](Milling/demo.py) / [Dataset V3](https://doi.org/10.17632/zpxs87bjt8.3) |
+| Kaggle CNC | Worn or unworn during machining. Temporal CNN on nine motor signals | [Classifier guide](#kaggle-cnc-classifier) / [Kaggle dataset](https://www.kaggle.com/datasets/shasun/tool-wear-detection-in-cnc-mill) |
+
+The milling handoff lives in `Milling/`. The original Kaggle CSVs remain in `Dataset/`.
+Both projects use `Program/` for command-line scripts. The milling preparation scripts write
+to `Dataset/milling_prepared/` and use separate `Results/milling_*` runs.
+
+## Kaggle CNC classifier
+
 # CNC tool wear detection: Leaky ReLU CNN
 
 The selected **Leaky ReLU CNN with alpha 3.0** checks for tool wear every

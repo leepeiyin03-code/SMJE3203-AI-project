@@ -1,0 +1,61 @@
+{
+  "inputs": [
+    "force_sensor_x_mean",
+    "force_sensor_x_std",
+    "force_sensor_x_rms",
+    "force_sensor_x_range",
+    "force_sensor_y_mean",
+    "force_sensor_y_std",
+    "force_sensor_y_rms",
+    "force_sensor_y_range",
+    "force_sensor_z_mean",
+    "force_sensor_z_std",
+    "force_sensor_z_rms",
+    "force_sensor_z_range",
+    "torque_spindle_mean",
+    "torque_spindle_std",
+    "torque_spindle_rms",
+    "torque_spindle_range",
+    "cumulated_tool_contact_time"
+  ],
+  "settings": {
+    "hidden_neurons": 8,
+    "epochs": 100,
+    "batch_size": 64,
+    "learning_rate": 0.003
+  },
+  "seeds": [
+    7,
+    21,
+    42
+  ],
+  "inspection_um": 120.0,
+  "hold_seconds": 30,
+  "trained_passes": 6418,
+  "architecture": "17-ReLU(8)-linear(1)",
+  "sources": {
+    "7": "20261231T094124690815Z",
+    "21": "20261231T094453871599Z",
+    "42": "20261231T094510742350Z"
+  },
+  "numpy_version": "2.6.0",
+  "passes_sha256": "cfd0f30255adac133a31ea6033ecf80a2ccf8749fba0c78daf40448dcde9c881",
+  "max_difference_um_by_fold": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0
+  },
+  "reproduced_within_1e_6_um": true,
+  "scope": "held_tool_N excludes N. all_tools is a new demo fit with no independent score.",
+  "advisory_um": 115,
+  "history_passes": 1,
+  "source_export": "20261231T111218748519Z",
+  "held_out_misses": 67,
+  "held_out_early_passes": 194
+}
